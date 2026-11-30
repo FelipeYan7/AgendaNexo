@@ -1,0 +1,3 @@
+-- Seed do banco LOCAL de desenvolvimento.
+-- Somente dados fictícios. Nunca coloque dados reais de pacientes aqui.
+-- Usuários de teste são criados pelo próprio app (cadastro) no ambiente local.
