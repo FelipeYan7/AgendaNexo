@@ -1,7 +1,9 @@
 # AgendaNexo
 
-**Agenda de atendimentos para psicólogos(as)**: um aplicativo Flutter para organizar pacientes e
-sessões, com banco de dados na nuvem e sincronização opcional com o Google Agenda.
+**Agenda de atendimentos para psicólogos(as).** Aplicativo Flutter para organizar pacientes e
+sessões: agenda com calendário, regras contra conflitos de horário, feriados, bloqueios,
+indicadores de ocupação e sincronização opcional com o Google Agenda. Roda no **navegador
+(Chrome)** e no **Android**, com o mesmo código.
 
 > Projeto acadêmico da disciplina **Programação para Dispositivos Móveis** da **USCS**
 > (Universidade Municipal de São Caetano do Sul), sob orientação do Prof. Me. Raphael Lopes de Souza.
@@ -10,174 +12,149 @@ sessões, com banco de dados na nuvem e sincronização opcional com o Google Ag
 
 ## Sumário
 
-1. [Apresentação](#1-apresentação)
-2. [Sobre o sistema](#2-sobre-o-sistema)
-3. [Funcionalidades](#3-funcionalidades)
-4. [Tecnologias](#4-tecnologias)
-5. [Estrutura do projeto](#5-estrutura-do-projeto)
-6. [Instalação](#6-instalação)
-7. [Execução](#7-execução)
-8. [Configurações](#8-configurações)
-9. [Testes](#9-testes)
-10. [Solução de problemas](#10-solução-de-problemas)
-11. [Estado do projeto](#11-estado-do-projeto)
+1. [O que é o AgendaNexo](#1-o-que-é-o-agendanexo)
+2. [Funcionalidades](#2-funcionalidades)
+3. [Tecnologias](#3-tecnologias)
+4. [Organização do projeto](#4-organização-do-projeto)
+5. [Instalação passo a passo (Windows)](#5-instalação-passo-a-passo-windows)
+6. [Executar no navegador (Chrome)](#6-executar-no-navegador-chrome)
+7. [Executar no Android](#7-executar-no-android)
+8. [Testes](#8-testes)
+9. [Configurações e serviços externos](#9-configurações-e-serviços-externos)
+10. [Problemas comuns e soluções](#10-problemas-comuns-e-soluções)
+11. [Estado do projeto e limitações](#11-estado-do-projeto-e-limitações)
 12. [Segurança e privacidade](#12-segurança-e-privacidade)
-13. [Equipe e licença](#13-equipe-e-licença)
+13. [Equipe](#13-equipe)
 
 ---
 
-## 1. Apresentação
+## 1. O que é o AgendaNexo
 
-Muitos psicólogos(as) autônomos ainda controlam a agenda em papel, planilhas ou aplicativos de
-mensagem. Isso causa horários duplicados, esquecimentos e dificuldade para remarcar sessões.
+Muitos psicólogos(as) autônomos controlam a agenda em papel, planilhas ou aplicativos de
+mensagem. Isso causa horários duplicados, esquecimentos e pouca visão de quanto a agenda está
+ocupada.
 
-O **AgendaNexo** reúne em um só lugar:
+O AgendaNexo reúne em um só lugar:
 
-- o **cadastro dos pacientes** (apenas dados de contato);
-- a **agenda de atendimentos**, com calendário e regras que impedem conflitos de horário;
-- a **cópia automática dos horários no Google Agenda**, para o profissional ver a agenda também no
-  celular ou no computador, sem expor dados dos pacientes.
+- o **cadastro dos pacientes** (somente dados de contato, **nada clínico**);
+- a **agenda de atendimentos**, com calendário mensal e semanal, e regras que impedem horário
+  no passado e atendimentos sobrepostos;
+- a **jornada de trabalho**, os **feriados** e os **bloqueios** (férias, congressos), com a
+  **ocupação** de cada dia em cores;
+- **indicadores** do mês (comparecimento, cancelamentos, ocupação, horários mais procurados);
+- a **cópia dos horários no Google Agenda** (opcional), sem expor dados dos pacientes.
 
-## 2. Sobre o sistema
+Cada psicólogo enxerga **somente os próprios dados**. Isso é garantido pelo próprio banco de
+dados (Row Level Security), e não apenas pelo aplicativo.
 
-**Para quem é:** psicólogos(as) que atendem em consultório próprio e precisam de uma agenda simples
-e confiável.
-
-**Como funciona:**
-
-1. O psicólogo cria uma conta com e-mail e senha e confirma o e-mail com um código de 6 dígitos.
-2. Cadastra seus pacientes (nome, telefone e, opcionalmente, e-mail).
-3. Agenda atendimentos escolhendo paciente, data, horário e duração.
-4. Consulta a agenda em um calendário mensal ou semanal e edita ou exclui atendimentos.
-5. Se quiser, conecta o Google Agenda: os atendimentos aparecem em um calendário próprio chamado
-   "Atendimentos", apenas com o título "Atendimento" e o horário.
-
-Cada psicólogo enxerga **somente os próprios dados**. Isso é garantido pelo banco de dados (Row
-Level Security), não apenas pelo aplicativo.
-
-**O app não guarda informações clínicas** (prontuário, anotações de sessão, diagnósticos): somente
-dados de contato e de agendamento.
-
-**Plataformas:** o desenvolvimento e os testes atuais são feitos pelo **navegador Google Chrome
-(Flutter Web)**. O projeto Android está mantido no repositório para compilação futura, mas **não é
-necessário** para executar o sistema.
-
-## 3. Funcionalidades
-
-### Implementadas
+## 2. Funcionalidades
 
 | Área | O que o usuário pode fazer |
 |---|---|
-| **Conta** | Criar conta, confirmar o e-mail por código, entrar, sair (com confirmação), recuperar a senha por código e definir uma nova senha. A sessão continua ativa ao recarregar a página. |
-| **Pacientes** | Cadastrar, editar, buscar (por nome sem diferenciar acentos, por telefone ou por e-mail), desativar e reativar, e excluir pacientes sem atendimentos. Telefone com máscara `(11) 98888-7777`. |
-| **Agendamentos** | Criar e editar na mesma tela; escolher um paciente ou cadastrar um novo sem sair do formulário; definir data, horário e duração (padrão de 50 min); marcar a situação (agendado, realizado, cancelado ou falta). |
-| **Regras da agenda** | Não permite agendar no passado nem sobrepor dois atendimentos. Um atendimento cancelado libera o horário. Paciente com atendimentos não pode ser excluído, apenas desativado. |
-| **Agenda** | Calendário em português (mês ou semana) com marcadores; ao tocar em um dia, lista os atendimentos em ordem de horário, com opções de editar e excluir (com confirmação). |
-| **Google Agenda** *(opcional)* | Conectar a conta Google, enviar os atendimentos, atualizar o mesmo evento ao remarcar, removê-lo ao cancelar ou excluir, mostrar o estado de sincronização em cada atendimento e desconectar. |
+| **Conta** | Criar conta, confirmar o e-mail por código de 6 dígitos, entrar, sair, recuperar a senha por código. A sessão continua ativa ao fechar e abrir o app. |
+| **Pacientes** | Cadastrar, editar, buscar (por nome sem diferenciar acentos, por telefone ou e-mail), desativar e reativar. Paciente com atendimentos não pode ser excluído, só desativado. |
+| **Agendamentos** | Criar e editar na mesma tela; escolher ou cadastrar o paciente; data, horário e duração (padrão 50 min); situação *agendado*, *realizado*, *cancelado* ou *falta*. |
+| **Regras** | Não permite horário no passado, atendimentos sobrepostos nem horário dentro de um bloqueio. As regras valem no app **e** no banco. |
+| **Agenda** | Calendário em português (mês ou semana): fins de semana destacados, feriados com contorno, bloqueios em cinza e uma barrinha colorida com a **ocupação** do dia; lista do dia com editar e excluir. |
+| **Configurações → Agenda** | Horários de atendimento por dia da semana (vários intervalos por dia), limites das cores de ocupação, estado/município e se feriados contam como dia sem atendimento. |
+| **Configurações → Feriados** | Feriados nacionais calculados automaticamente (inclusive Carnaval, Páscoa e Corpus Christi) e cadastro de feriados estaduais, municipais e folgas pessoais. |
+| **Configurações → Bloqueios** | Bloquear dias inteiros ou algumas horas. Atendimentos já marcados no período são avisados e **nunca** cancelados automaticamente. |
+| **Indicadores (BI)** | Por mês: atendimentos, realizados e horas, comparecimento, cancelamentos, ocupação, pacientes atendidos e novos, horário mais procurado; gráficos de ocupação por dia, situação, dia da semana e horário, com tabela. Só números agregados, sem dados de pacientes. |
+| **Google Agenda** *(opcional)* | Conectar a conta Google e copiar os atendimentos para um calendário próprio "Atendimentos", com o título genérico "Atendimento". |
 
-### Requisitos da disciplina
+**Requisitos da disciplina:** RF01–RF12 (inclusive o RF03, indicadores), RN01–RN03 e RNF01–RNF03
+estão implementados. Adaptações em relação ao relatório inicial: API do **Supabase** (e não JSON
+Server), pacientes como cadastro próprio e horário com início e fim (RN03 ampliada para "nenhuma
+sobreposição").
 
-| Requisito | Situação |
-|---|---|
-| RF01 Botão "Cadastrar agendamento" · RF02 Botão "Ver agenda" | ✅ Tela inicial |
-| RF03 BI de acompanhamento (opcional) | ⏳ Não implementado |
-| RF04–RF08 Nome, telefone, e-mail opcional, data e hora | ✅ Os dados do paciente ficam no cadastro de pacientes e são escolhidos no agendamento |
-| RF09 Criar · RF10 Editar na mesma tela | ✅ |
-| RF11 Calendário com lista do dia · RF12 Editar/excluir com confirmação | ✅ |
-| RN01 Campos obrigatórios e e-mail válido · RN02 Sem horário passado · RN03 Sem conflito de horário | ✅ Validados no app **e** no banco |
-| RNF01 Paleta fria · RNF02 Minimalista · RNF03 Flutter | ✅ |
-
-**Adaptações em relação ao relatório inicial do grupo:**
-- a API usada é a do **Supabase** (REST/PostgREST), e não o JSON Server, com edição via `PATCH`;
-- os pacientes viraram um cadastro próprio, e o agendamento aponta para o paciente;
-- o horário passou a ter início e fim, e a regra RN03 foi ampliada para "nenhuma sobreposição".
-
-## 4. Tecnologias
+## 3. Tecnologias
 
 | Tecnologia | Para que é usada |
 |---|---|
-| [Flutter](https://flutter.dev) 3.50 / Dart 3.14 | Framework do aplicativo (interface e lógica) |
-| [`material_ui`](https://pub.dev/packages/material_ui) | Componentes visuais Material 3 (paleta fria) |
-| [Supabase](https://supabase.com) | Banco PostgreSQL, autenticação e API REST |
-| `supabase_flutter` | Biblioteca oficial para usar o Supabase no Flutter |
-| PostgreSQL + RLS | Isolamento dos dados de cada psicólogo e regras de negócio no banco |
-| pgTAP | Testes automatizados das regras e da segurança do banco |
-| Docker | Executa o Supabase localmente durante o desenvolvimento |
-| Node.js (`npx`) | Executa a Supabase CLI sem instalação global |
-| Google Calendar API v3 + OAuth 2.0 (`google_sign_in`, `googleapis`) | Sincronização com o Google Agenda |
-| `provider` | Injeção de dependências e estado das telas |
-| `go_router` | Navegação entre telas e redirecionamento por login |
-| `table_calendar` | Calendário da agenda |
-| `flutter_secure_storage` | Guarda a sessão de forma cifrada |
-| `intl` | Datas e horas em português |
-| Mailpit (incluso no Supabase local) | Recebe os e-mails de teste (códigos de confirmação) sem enviar nada de verdade |
+| [Flutter](https://flutter.dev) 3.50 / Dart 3.14 | Aplicativo (Web e Android, mesmo código) |
+| [`material_ui`](https://pub.dev/packages/material_ui) | Componentes visuais Material 3, paleta fria |
+| [Supabase](https://supabase.com) (PostgreSQL, Auth, API REST) | Banco de dados, contas e API |
+| Row Level Security, triggers e constraints | Isolamento por usuário e regras de negócio no banco |
+| pgTAP | Testes automatizados do banco |
+| Docker + Supabase CLI (via `npx`) | Supabase local para desenvolvimento e testes |
+| `provider`, `go_router` | Estado das telas e navegação |
+| `table_calendar`, `fl_chart`, `intl` | Calendário, gráficos e datas em português |
+| `flutter_secure_storage` | Sessão guardada cifrada no aparelho |
+| Google Calendar API v3 + OAuth 2.0 | Sincronização opcional com o Google Agenda |
+| Mailpit (incluso no Supabase local) | Recebe os e-mails de teste (códigos), sem enviar nada de verdade |
 
-## 5. Estrutura do projeto
+## 4. Organização do projeto
 
 ```
 AgendaNexo/
-├── lib/                        # Código do aplicativo
-│   ├── main.dart               # Ponto de entrada
-│   ├── aplicativo/             # Montagem das dependências, rotas e navegação
-│   ├── configuracao/           # Leitura das variáveis de ambiente (env/*.json)
-│   ├── nucleo/                 # Validações, formatação, resultado de operações e tema visual
-│   ├── dominio/modelos/        # Paciente e Agendamento
-│   ├── dados/
-│   │   ├── servicos/           # Acesso direto ao Supabase e ao Google
-│   │   └── repositorios/       # Regras de acesso aos dados (autenticação, pacientes, agenda, sincronização)
-│   └── apresentacao/           # Telas e controladores, organizados por funcionalidade
-│       ├── comum/              # Componentes reutilizáveis (botões, campos, diálogos)
-│       ├── autenticacao/  inicio/  pacientes/  agendamentos/  configuracoes/
-├── test/                       # Testes automatizados (espelham a pasta lib/)
-│   ├── falsos/                 # Implementações em memória usadas nos testes
-│   └── integracao/             # Testes contra o Supabase local real
+├── lib/                      # Código do aplicativo (o mesmo para Web e Android)
+│   ├── main.dart             # Ponto de entrada
+│   ├── aplicativo/           # Montagem das dependências, rotas e navegação
+│   ├── configuracao/         # Leitura e validação da configuração (env/*.json)
+│   ├── nucleo/               # Validações, formatação, resultado de operações e tema visual
+│   ├── dominio/              # Modelos (paciente, agendamento, bloqueio...) e regras puras
+│   │                         #   (feriados, ocupação, indicadores)
+│   ├── dados/                # Serviços (Supabase, Google) e repositórios
+│   └── apresentacao/         # Telas e controladores, por funcionalidade
+├── test/                     # Testes automatizados (espelham lib/)
+│   ├── falsos/               # Implementações em memória usadas nos testes
+│   └── integracao/           # Testes contra um Supabase local real
 ├── supabase/
-│   ├── migrations/             # Criação das tabelas, regras e permissões (SQL)
-│   ├── tests/                  # Testes do banco (pgTAP)
-│   ├── templates/              # E-mails de confirmação e recuperação de senha
-│   └── config.jsonc            # Configuração do Supabase local
-├── env/
-│   └── exemplo.json            # Modelo das variáveis de ambiente (copie para env/web.json)
-├── web/                        # Página e ícones da versão web
-├── android/                    # Projeto Android (para compilação futura)
-├── docs/                       # Manual de execução e checklist de testes
-└── atividade_projeto_semestral-v2.pdf, Projeto de Dispositivos Móveis ... .docx.txt   # Documentos da disciplina
+│   ├── migrations/           # Tabelas, regras e permissões (SQL versionado)
+│   ├── tests/                # Testes do banco (pgTAP)
+│   ├── templates/            # E-mails de confirmação e recuperação de senha
+│   ├── seed.sql              # Dados de DEMONSTRAÇÃO (fictícios) do Supabase local
+│   └── config.jsonc          # Configuração do Supabase local
+├── env/                      # Modelos de configuração (os seus arquivos reais não vão para o Git)
+├── android/  web/            # Projetos Android e Web gerados pelo Flutter
+└── docs/                     # Guias: colega/testador, roteiro de teste Android e checklist manual
 ```
 
-**Arquitetura em camadas:** cada tela (`apresentacao/`) conversa com um **controlador**, que usa um
-**repositório** (`dados/repositorios/`), que por sua vez usa os **serviços** de acesso ao Supabase e
-ao Google. Assim, a interface não acessa o banco diretamente, as regras ficam em um lugar só e os
-testes podem trocar o banco real por versões em memória.
+**Arquitetura em camadas:** cada tela (`apresentacao/`) conversa com um **controlador**, que usa
+um **repositório** (`dados/repositorios/`), que usa os **serviços** de acesso ao Supabase e ao
+Google. As regras de negócio ficam no domínio e no banco. Os testes trocam o banco por versões em
+memória.
 
-## 6. Instalação
+---
 
-> O tempo estimado na primeira vez é de 30 a 60 minutos, a maior parte em downloads.
-> Não é necessário Android Studio, SDK Android nem celular conectado.
+## 5. Instalação passo a passo (Windows)
 
-### 6.1 Pré-requisitos
+> Pensado para quem **nunca usou** Flutter, Supabase ou Git. Leva de **40 a 90 minutos** na
+> primeira vez, quase tudo em downloads. Os comandos são digitados no **PowerShell**: menu
+> Iniciar → digite `PowerShell` → Enter. Para colar um comando no PowerShell, clique com o botão
+> direito do mouse na janela.
+>
+> **macOS e Linux:** os passos são os mesmos, usando o **Terminal**. Diferenças aparecem em
+> notas como esta.
 
-Instale os programas abaixo. Depois de cada instalação, **feche e abra o terminal de novo**.
+### 5.1 Instalar os programas
 
-| Programa | Versão | Como instalar |
-|---|---|---|
-| **Git** | qualquer recente | [git-scm.com/downloads](https://git-scm.com/downloads) |
-| **Google Chrome** | qualquer recente | [google.com/chrome](https://www.google.com/chrome/) |
-| **Flutter** | **3.50 ou mais novo** | [docs.flutter.dev/get-started/install](https://docs.flutter.dev/get-started/install): escolha seu sistema e o alvo **Web** |
-| **Docker** | Docker Desktop (Windows/macOS) ou Docker Engine (Linux) | [docker.com/get-started](https://www.docker.com/get-started/). No Windows, aceite ativar o **WSL 2** se for solicitado. |
-| **Node.js** | LTS recente (testado com a 26) | [nodejs.org](https://nodejs.org) |
+Instale, nesta ordem. **Depois de cada instalação, feche o PowerShell e abra de novo.**
 
-**Instalando o Flutter no Windows (resumo):**
-1. Baixe o arquivo `.zip` do Flutter na página oficial.
-2. Extraia em `C:\dev\flutter`. Evite pastas com espaço, acento ou sincronizadas pelo OneDrive.
-3. Adicione `C:\dev\flutter\bin` à variável **Path** do usuário: menu Iniciar → "Editar as
-   variáveis de ambiente para sua conta" → Path → Editar → Novo.
-4. Abra um **novo** PowerShell e confira:
+| # | Programa | Onde baixar | Observação |
+|---|---|---|---|
+| 1 | **Git** | [git-scm.com/downloads](https://git-scm.com/downloads) | Pode aceitar todas as opções padrão do instalador. |
+| 2 | **Google Chrome** | [google.com/chrome](https://www.google.com/chrome/) | |
+| 3 | **Node.js (LTS)** | [nodejs.org](https://nodejs.org) | Usado para rodar a ferramenta do Supabase. |
+| 4 | **Docker Desktop** | [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/) | Aceite ativar o **WSL 2** se pedir e reinicie o computador. No Linux, instale o Docker Engine. |
+| 5 | **Flutter** | [docs.flutter.dev/get-started/install](https://docs.flutter.dev/get-started/install) | Versão **3.50 ou mais nova**. Veja o passo a passo abaixo. |
+
+**Flutter no Windows:**
+
+1. Na página do Flutter, escolha **Windows → Web** e baixe o arquivo `.zip` do Flutter.
+2. Crie a pasta `C:\dev` e extraia o zip lá dentro, ficando `C:\dev\flutter`. Evite pastas com
+   espaço, acento ou sincronizadas pelo OneDrive.
+3. Adicione o Flutter ao **Path**: menu Iniciar → digite *"variáveis de ambiente"* → **Editar as
+   variáveis de ambiente para sua conta** → selecione **Path** → **Editar** → **Novo** → digite
+   `C:\dev\flutter\bin` → **OK** em todas as janelas.
+4. Abra um **novo** PowerShell e confira (a resposta deve mostrar `Flutter 3.50` ou mais):
 
 ```powershell
 flutter --version
 ```
 
-Confira também as outras ferramentas:
+**Como saber se deu certo:** cada comando abaixo deve responder com um número de versão (se
+aparecer "não é reconhecido", veja a [seção 10](#10-problemas-comuns-e-soluções)):
 
 ```powershell
 git --version
@@ -189,13 +166,13 @@ node --version
 docker --version
 ```
 
-> Em macOS e Linux, use o **Terminal**. Os comandos `flutter`, `git`, `node` e `docker` são os
-> mesmos.
+### 5.2 Baixar o projeto
 
-### 6.2 Baixar o projeto
+Escolha uma pasta **fora do OneDrive**, por exemplo `C:\projetos`:
 
-Escolha uma pasta fora do OneDrive (por exemplo `C:\projetos`) e clone o repositório:
-
+```powershell
+mkdir C:\projetos -Force; cd C:\projetos
+```
 ```powershell
 git clone https://github.com/FelipeYan7/AgendaNexo.git
 ```
@@ -203,173 +180,225 @@ git clone https://github.com/FelipeYan7/AgendaNexo.git
 cd AgendaNexo
 ```
 
-### 6.3 Instalar as dependências do Flutter
+> **Importante:** todos os comandos daqui para frente são executados **dentro da pasta
+> `AgendaNexo`**. Se fechar o PowerShell, abra de novo e rode `cd C:\projetos\AgendaNexo`.
+
+### 5.3 Instalar as dependências do Flutter
 
 ```powershell
 flutter pub get
 ```
 
-Confira se o Chrome é reconhecido. Deve aparecer uma linha `Chrome (web)`:
+Deve terminar com `Got dependencies!`. Confira se o Chrome é reconhecido (deve aparecer uma linha
+`Chrome (web)`):
 
 ```powershell
 flutter devices
 ```
 
-### 6.4 Iniciar o banco de dados local (Supabase)
+### 5.4 Iniciar o Supabase local (banco de dados)
 
-1. Abra o **Docker Desktop** e espere aparecer **"Engine running"**. No Linux, basta o serviço do
-   Docker estar ativo.
-2. Na pasta do projeto, execute:
+1. Abra o **Docker Desktop** e espere aparecer **"Engine running"** no canto inferior esquerdo.
+2. No PowerShell, na pasta do projeto:
 
 ```powershell
 npx supabase start
 ```
 
-Na primeira vez, esse comando baixa as imagens do Docker (alguns GB) e pode levar vários minutos.
-Se o `npx` perguntar `Ok to proceed? (y)`, digite `y` e tecle Enter. Ao final, aparecem os endereços
-dos serviços locais. Os mais importantes são:
+- Se aparecer `Ok to proceed? (y)`, digite `y` e Enter.
+- **Na primeira vez demora** (de 5 a 20 minutos): ele baixa as imagens do Docker (alguns GB).
+- **Como saber se deu certo:** no final aparece `Started supabase local development setup` e uma
+  lista de endereços, entre eles `API URL: http://127.0.0.1:54321`.
 
-| Serviço | Endereço |
+Nessa primeira inicialização, o banco é criado com todas as tabelas e regras e recebe os **dados
+de demonstração** (veja a seção 5.6).
+
+| Serviço local | Endereço |
 |---|---|
 | API do Supabase | http://127.0.0.1:54321 |
 | Supabase Studio (ver as tabelas) | http://127.0.0.1:54323 |
 | Mailpit (e-mails de teste) | http://127.0.0.1:54324 |
 
-O banco é criado automaticamente com todas as tabelas e regras, a partir de `supabase/migrations`.
+### 5.5 Criar a configuração do aplicativo (`env/web.json`)
 
-### 6.5 Criar o arquivo de configuração `env/web.json`
+O app precisa do endereço do banco e da **chave pública** do Supabase local. Esse arquivo **não vai
+para o Git**: cada pessoa cria o seu. Copie e cole o comando inteiro (é uma linha só):
 
-O aplicativo precisa saber o endereço do banco e a **chave pública** do Supabase. Esse arquivo
-**não vai para o Git**: cada pessoa cria o seu. O comando abaixo gera o arquivo automaticamente a
-partir do Supabase local.
-
-**Windows (PowerShell):**
 ```powershell
-$status = npx supabase status -o json | ConvertFrom-Json; $config = [ordered]@{ SUPABASE_URL = 'http://127.0.0.1:54321'; SUPABASE_PUBLISHABLE_KEY = $status.PUBLISHABLE_KEY; GOOGLE_WEB_CLIENT_ID = '' }; [IO.File]::WriteAllText("$PWD\env\web.json", ($config | ConvertTo-Json))
+$s = npx supabase status -o json | ConvertFrom-Json; [IO.File]::WriteAllText("$PWD\env\web.json", ([ordered]@{ SUPABASE_URL = 'http://127.0.0.1:54321'; SUPABASE_PUBLISHABLE_KEY = $s.PUBLISHABLE_KEY; GOOGLE_WEB_CLIENT_ID = '' } | ConvertTo-Json))
 ```
 
-**macOS / Linux (Terminal):**
-```bash
-CHAVE=$(npx supabase status -o env | grep '^PUBLISHABLE_KEY=' | cut -d'"' -f2)
-cat > env/web.json <<EOF
-{
-  "SUPABASE_URL": "http://127.0.0.1:54321",
-  "SUPABASE_PUBLISHABLE_KEY": "$CHAVE",
-  "GOOGLE_WEB_CLIENT_ID": ""
-}
-EOF
-```
-
-Confira o resultado. A chave deve começar com `sb_publishable_`:
+Confira (a chave deve começar com `sb_publishable_`):
 
 ```powershell
 Get-Content env\web.json
 ```
 
-> `GOOGLE_WEB_CLIENT_ID` vazio é normal: tudo funciona, exceto a integração com o Google Agenda,
-> que aparece como "Indisponível neste ambiente". Para ativá-la, veja a [seção 8.3](#83-google-agenda-opcional).
+> **macOS / Linux:**
+> ```bash
+> CHAVE=$(npx supabase status -o env | grep '^PUBLISHABLE_KEY=' | cut -d'"' -f2)
+> printf '{\n  "SUPABASE_URL": "http://127.0.0.1:54321",\n  "SUPABASE_PUBLISHABLE_KEY": "%s",\n  "GOOGLE_WEB_CLIENT_ID": ""\n}\n' "$CHAVE" > env/web.json
+> ```
 
-## 7. Execução
+`GOOGLE_WEB_CLIENT_ID` vazio é normal: tudo funciona, exceto o Google Agenda (opcional, seção 9.3).
 
-Com o Docker e o Supabase local ligados (seção 6.4), na pasta do projeto:
+### 5.6 Dados de demonstração
 
-**1. Verifique se a porta 8765 está livre.** O app usa essa porta porque ela é a autorizada no
-Google.
+O arquivo [`supabase/seed.sql`](supabase/seed.sql) cria, **só no Supabase local**, uma conta de
+demonstração com dados 100% fictícios:
+
+| | |
+|---|---|
+| **E-mail** | `demo@exemplo.test` |
+| **Senha** | `Demo2026` (existe apenas no seu Supabase local) |
+| **Conteúdo** | 16 pacientes fictícios (2 inativos), cerca de 480 atendimentos de 2 meses atrás até o fim do próximo mês (realizados, faltas, cancelados e agendados, com durações de 30 a 90 min e dias de ocupação baixa, moderada, alta e lotada), 2 feriados personalizados e 2 bloqueios. |
+
+As datas são relativas ao dia em que o banco foi criado. Para **recriar** o banco do zero com os
+dados de demonstração atualizados:
 
 ```powershell
-Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue
+npx supabase db reset
 ```
 
-Se nada aparecer, a porta está livre. No macOS ou Linux, use `lsof -i :8765`.
+> ⚠️ `db reset` **apaga tudo** o que existe no seu Supabase local (contas e dados que você criou)
+> e recria o banco. Use só em ambiente de teste. Por segurança, o seed se recusa a rodar se
+> encontrar contas que não sejam `@exemplo.test`.
 
-**2. Execute o aplicativo no Chrome:**
+---
+
+## 6. Executar no navegador (Chrome)
+
+Com o Docker Desktop aberto e o Supabase local iniciado (seção 5.4), na pasta do projeto:
 
 ```powershell
 flutter run -d chrome --web-port 8765 --dart-define-from-file=env/web.json
 ```
 
-A primeira compilação leva cerca de 30 segundos. O Chrome abre sozinho em
-**http://localhost:8765**. Não feche o terminal: ele mostra os comandos do Flutter (`r` recarrega
-o código, `R` reinicia e `q` encerra).
+- A primeira compilação leva cerca de 1 minuto. O Chrome abre sozinho em **http://localhost:8765**.
+- **Não feche o PowerShell** enquanto usa o app (`q` encerra; `R` reinicia).
+- Entre com a conta de demonstração (seção 5.6) **ou** crie uma conta em **Criar conta** com um
+  e-mail fictício (ex.: `teste@exemplo.test`). O **código de confirmação** chega no **Mailpit**:
+  abra http://127.0.0.1:54324, clique no e-mail e digite o código no app.
 
-**3. Primeiro acesso:**
-1. Na tela de login, toque em **Criar conta** e use dados fictícios (ex.: `teste@exemplo.test`).
-2. Abra o **Mailpit** em http://127.0.0.1:54324, abra o e-mail "seu código de confirmação" e digite
-   o código no app.
-3. Pronto: você está na tela inicial.
+> A porta **8765** é a cadastrada no Google para a integração opcional. Se ela estiver ocupada,
+> veja a seção 10.
 
-**4. Para encerrar:**
-- tecle `q` no terminal do Flutter;
-- opcionalmente, pare o Supabase. Os dados são mantidos:
+**Para encerrar:** tecle `q` no PowerShell do Flutter. Opcionalmente, pare o Supabase (os dados
+são mantidos):
 
 ```powershell
 npx supabase stop
 ```
 
-**Para executar de novo em outro dia:** abra o Docker Desktop, entre na pasta do projeto e rode
-`npx supabase start` e depois o `flutter run` do passo 2.
+**Em outro dia:** abra o Docker Desktop, entre na pasta do projeto, rode `npx supabase start` e
+depois o `flutter run` acima.
 
-## 8. Configurações
+---
 
-### 8.1 Variáveis de ambiente (`env/*.json`)
+## 7. Executar no Android
 
-O app lê a configuração em tempo de compilação, pelo parâmetro `--dart-define-from-file`. O modelo
-está em [`env/exemplo.json`](env/exemplo.json).
+O Android usa **o mesmo código** do navegador. Ele exige ferramentas extras: um **JDK** e o
+**Android SDK** (cerca de 2 GB de download). Não é preciso instalar o Android Studio nem
+emuladores.
 
-| Variável | Obrigatória | Descrição |
-|---|---|---|
-| `SUPABASE_URL` | Sim | Endereço da API. Local: `http://127.0.0.1:54321`. Na nuvem: `https://<projeto>.supabase.co`, e nesse caso é obrigatório usar `https`. |
-| `SUPABASE_PUBLISHABLE_KEY` | Sim | Chave **pública** do Supabase (`sb_publishable_...`). O app **recusa** chaves secretas. |
-| `GOOGLE_WEB_CLIENT_ID` | Não | Client ID OAuth **Web** do Google Cloud, para ativar o Google Agenda. |
+### 7.1 Instalar o JDK e o Android SDK (Windows)
 
-Todos os arquivos `env/*.json`, exceto o `exemplo.json`, são ignorados pelo Git.
+1. **JDK 21:** baixe o instalador **.msi** do *Temurin 21 (LTS)* em
+   [adoptium.net](https://adoptium.net/temurin/releases/?version=21&os=windows) e, na instalação,
+   marque **"Set JAVA_HOME variable"**. Abra um novo PowerShell e confira com `java -version`.
+2. **Android SDK (só as ferramentas de linha de comando):** em
+   [developer.android.com/studio](https://developer.android.com/studio#command-line-tools-only),
+   seção *"Command line tools only"*, baixe o pacote **Windows**. Extraia o zip e coloque a pasta
+   `cmdline-tools` de modo que fique assim:
+   `C:\Users\<seu usuário>\AppData\Local\Android\Sdk\cmdline-tools\latest\bin\android.exe`
+3. Instale os componentes (baixa cerca de 1 GB e demora; se perguntar sobre licenças, responda
+   `y`). Use exatamente os nomes com `/`:
 
-> **Nunca** coloque a *secret key* ou a *service_role key* do Supabase no app nem no repositório: o
-> que vai para o app pode ser lido por qualquer pessoa. A segurança dos dados vem das regras do
-> banco (RLS).
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\android.exe" --no-metrics sdk install platform-tools platforms/android-36 build-tools/36.1.0 ndk/28.2.13676358
+```
 
-### 8.2 Supabase
+4. Mostre ao Flutter onde está o SDK, aceite as licenças (responda `y` a todas) e confira:
 
-- **Local (padrão para desenvolvimento):** já vem configurado em `supabase/config.jsonc`, com senha
-  mínima de 8 caracteres (letras e números), confirmação de e-mail obrigatória e templates de
-  e-mail em português.
-- **Na nuvem (para uso real):** ainda não está configurado. Será preciso criar um projeto no
-  Supabase (região `sa-east-1`, São Paulo), aplicar as migrations (`npx supabase db push`), copiar
-  os templates de `supabase/templates/` em *Authentication → Emails* e configurar um serviço de
-  envio de e-mails (SMTP).
+```powershell
+flutter config --android-sdk "$env:LOCALAPPDATA\Android\Sdk"
+```
+```powershell
+flutter doctor --android-licenses
+```
+```powershell
+flutter doctor -v
+```
 
-### 8.3 Google Agenda (opcional)
+**Como saber se deu certo:** no `flutter doctor -v`, a linha **Android toolchain** aparece com ✓.
 
-A integração usa OAuth 2.0 com o escopo mínimo `calendar.app.created`: o app só acessa o calendário
-"Atendimentos" que ele mesmo cria, e nunca a agenda pessoal. Nenhum token do Google é gravado pelo
-app ou pelo banco.
+> **macOS / Linux:** instale um JDK 21 (ex.: `brew install --cask temurin@21` ou o pacote
+> `openjdk-21-jdk`), baixe as *command line tools* do seu sistema, extraia em
+> `~/Library/Android/sdk/cmdline-tools/latest` (macOS) ou `~/Android/Sdk/cmdline-tools/latest`
+> (Linux) e rode os mesmos comandos trocando o caminho do SDK.
 
-Há duas formas de ativar:
+### 7.2 APK de teste para celular físico
 
-**A. Usar o projeto Google Cloud da equipe:**
-1. Peça ao responsável para incluir a sua conta Google em **Usuários de teste** (Google Cloud →
-   Google Auth Platform → Público-alvo).
-2. Receba o Client ID e preencha `GOOGLE_WEB_CLIENT_ID` no seu `env/web.json`.
+O celular precisa acessar o **Supabase local de um computador na mesma rede Wi-Fi**. Para isso
+existe um **APK de teste**: na primeira abertura ele pede o **endereço do computador** (ex.:
+`192.168.0.15`). O endereço fica salvo no celular e pode ser trocado pelo link **"Trocar
+servidor"** na tela de login.
 
-**B. Criar o seu próprio projeto no [Google Cloud Console](https://console.cloud.google.com):**
-1. Crie um projeto, sem precisar ativar o teste pago.
-2. Em **APIs e serviços → Biblioteca**, ative a **Google Calendar API**.
-3. Em **Google Auth Platform**:
-   - **Branding:** nome do app e e-mail de suporte;
-   - **Público-alvo:** status "Em teste", com a sua conta em **Usuários de teste**;
-   - **Clientes → Criar cliente:** tipo **Aplicativo da Web**, com a origem JavaScript autorizada
-     `http://localhost:8765`.
-4. Copie o **ID do cliente** para `GOOGLE_WEB_CLIENT_ID`. **Nunca** copie a "chave secreta do
-   cliente".
+**Gerar o APK de teste** (na pasta do projeto, com o Supabase local rodando):
 
-Depois, reinicie o app e use **⚙ Configurações → Conectar Google Agenda**. Na tela "O Google não
-verificou este app", clique em **Continuar**: esse aviso é esperado no modo de teste.
+```powershell
+$s = npx supabase status -o json | ConvertFrom-Json; [IO.File]::WriteAllText("$PWD\env\android-teste.json", ([ordered]@{ SERVIDOR_CONFIGURAVEL = $true; SUPABASE_URL = ''; SUPABASE_PUBLISHABLE_KEY = $s.PUBLISHABLE_KEY; GOOGLE_WEB_CLIENT_ID = '' } | ConvertTo-Json))
+```
+```powershell
+flutter build apk --debug --target-platform android-arm64 --dart-define-from-file=env/android-teste.json
+```
 
-## 9. Testes
+O arquivo fica em `build\app\outputs\flutter-apk\app-debug.apk` (na primeira vez a compilação
+baixa o Gradle e bibliotecas e pode levar 10 minutos ou mais).
 
-### 9.1 Testes automatizados
+**Preparar o computador que roda o Supabase:**
 
-Execute na pasta do projeto:
+1. Descubra o endereço do computador: rode `ipconfig` e anote o **Endereço IPv4** do adaptador
+   **Wi-Fi** (ex.: `192.168.0.15`).
+2. Libere a porta 54321 no firewall, **só para redes privadas**, num PowerShell **aberto como
+   administrador**:
+
+```powershell
+New-NetFirewallRule -DisplayName "AgendaNexo Supabase local (teste)" -Direction Inbound -Protocol TCP -LocalPort 54321 -Action Allow -Profile Private
+```
+
+3. Garanta que o Wi-Fi do Windows esteja como **rede privada** (Configurações → Rede e Internet →
+   Wi-Fi → propriedades da rede → *Privada*).
+
+**Instalar e testar no celular:** siga o
+[roteiro de teste Android](docs/roteiro-teste-android.md) (instalação, primeira abertura,
+24 verificações e ficha de resultado). Para remover a regra do firewall depois:
+
+```powershell
+Remove-NetFirewallRule -DisplayName "AgendaNexo Supabase local (teste)"
+```
+
+> **Por que um APK "debug"?** Só a versão de teste aceita servidor sem HTTPS na rede local (o
+> Supabase local não usa HTTPS). A versão de **release** continua exigindo HTTPS e é a indicada
+> para um Supabase na nuvem (seção 9.2). O APK de teste é maior e um pouco mais lento, o que é
+> normal.
+
+### 7.3 Versão de release (para quando houver Supabase na nuvem)
+
+```powershell
+flutter build apk --release --dart-define-from-file=env/producao.json
+```
+
+O `env/producao.json` (que você cria, a partir de [`env/exemplo.json`](env/exemplo.json)) deve
+apontar para um Supabase **com HTTPS**. Hoje o build de release é assinado com a **chave de debug**,
+o que serve para testes, mas **não** para publicar na Play Store: para isso é preciso criar uma
+chave de assinatura própria (keystore), que **nunca** deve ir para o repositório.
+
+---
+
+## 8. Testes
+
+Na pasta do projeto:
 
 ```powershell
 flutter analyze
@@ -378,31 +407,30 @@ flutter analyze
 flutter test
 ```
 
-O `flutter analyze` deve terminar com `No issues found!`. O `flutter test` executa os **testes de
-unidade e de tela** (validações, regras, controladores e fluxos completos das telas com dados em
-memória). Os testes de integração aparecem como "pulados" (~): eles precisam do Supabase local.
+- `flutter analyze` deve terminar com `No issues found!`.
+- `flutter test` roda os testes de unidade e de tela (regras, controladores e fluxos completos com
+  dados em memória). Os testes de integração aparecem como pulados (`~`) porque precisam do
+  Supabase local.
 
-**Testes de integração** contra o Supabase local real (criam usuários fictícios, leem os códigos
-no Mailpit e verificam isolamento entre psicólogos, regras RN02/RN03 e a sincronização com um Google
-simulado):
-
-Windows (PowerShell):
-```powershell
-$env:SUPABASE_TESTE_URL='http://127.0.0.1:54321'; $env:MAILPIT_TESTE_URL='http://127.0.0.1:54324'; $env:SUPABASE_TESTE_KEY=(npx supabase status -o json | ConvertFrom-Json).PUBLISHABLE_KEY; flutter test test/integracao
-```
-
-macOS / Linux:
-```bash
-export SUPABASE_TESTE_URL=http://127.0.0.1:54321 MAILPIT_TESTE_URL=http://127.0.0.1:54324
-export SUPABASE_TESTE_KEY=$(npx supabase status -o env | grep '^PUBLISHABLE_KEY=' | cut -d'"' -f2)
-flutter test test/integracao
-```
-
-**Testes do banco** (segurança RLS, isolamento entre usuários e regras de negócio, com pgTAP):
+**Testes do banco** (segurança RLS, isolamento entre usuários e regras, com pgTAP):
 
 ```powershell
 npx supabase test db
 ```
+
+**Testes de integração** contra o Supabase local real (criam contas fictícias `@exemplo.test` e leem
+os códigos no Mailpit):
+
+```powershell
+$env:SUPABASE_TESTE_URL='http://127.0.0.1:54321'; $env:MAILPIT_TESTE_URL='http://127.0.0.1:54324'; $env:SUPABASE_TESTE_KEY=(npx supabase status -o json | ConvertFrom-Json).PUBLISHABLE_KEY; flutter test test/integracao
+```
+
+> **macOS / Linux:**
+> ```bash
+> export SUPABASE_TESTE_URL=http://127.0.0.1:54321 MAILPIT_TESTE_URL=http://127.0.0.1:54324
+> export SUPABASE_TESTE_KEY=$(npx supabase status -o env | grep '^PUBLISHABLE_KEY=' | cut -d'"' -f2)
+> flutter test test/integracao
+> ```
 
 **Compilação de produção para a web:**
 
@@ -410,84 +438,120 @@ npx supabase test db
 flutter build web --release --dart-define-from-file=env/web.json
 ```
 
-| Conjunto | Quantidade | Resultado na última verificação |
+| Conjunto | Quantidade | Última verificação |
 |---|---|---|
-| Unidade e tela (`flutter test`) | 102 testes | ✅ aprovados |
-| Integração com Supabase local (`test/integracao`) | 29 testes | ✅ aprovados |
-| Banco de dados (pgTAP) | 52 asserções | ✅ aprovadas |
+| Unidade e tela (`flutter test`) | 212 testes | ✅ aprovados |
+| Integração com Supabase local | 51 testes | ✅ aprovados |
+| Banco de dados (pgTAP) | 150 asserções | ✅ aprovadas |
 
-### 9.2 Testes manuais
+**Testes manuais:** [`docs/manual-execucao-e-testes.md`](docs/manual-execucao-e-testes.md) traz um
+checklist com o resultado esperado de cada funcionalidade. Use **somente dados fictícios**.
 
-O arquivo [`docs/manual-execucao-e-testes.md`](docs/manual-execucao-e-testes.md) traz um
-**checklist completo**, com o resultado esperado de cada teste, para conta, pacientes, agendamentos,
-Google Agenda e segurança. Use **somente dados fictícios** (ex.: `Ana Fictícia`, `11988887777`,
-`ana@exemplo.test`).
+---
 
-## 10. Solução de problemas
+## 9. Configurações e serviços externos
+
+### 9.1 Arquivos de configuração (`env/*.json`)
+
+O app lê a configuração na compilação (`--dart-define-from-file`). Os modelos versionados são
+[`env/exemplo.json`](env/exemplo.json) e
+[`env/exemplo-android-teste.json`](env/exemplo-android-teste.json). **Todos os outros arquivos
+`env/*.json` são ignorados pelo Git.**
+
+| Variável | Obrigatória | Descrição |
+|---|---|---|
+| `SUPABASE_URL` | Sim* | Endereço da API. Local: `http://127.0.0.1:54321`. Na nuvem: `https://<projeto>.supabase.co` (HTTPS obrigatório). *No APK de teste fica vazio: o endereço é informado no celular. |
+| `SUPABASE_PUBLISHABLE_KEY` | Sim | Chave **pública** (`sb_publishable_...`). O app **recusa** chaves secretas. |
+| `GOOGLE_WEB_CLIENT_ID` | Não | Client ID OAuth **Web** do Google Cloud, para o Google Agenda. |
+| `SERVIDOR_CONFIGURAVEL` | Não | `true` só no APK de teste (seção 7.2). |
+
+> **Nunca** coloque a *secret key* ou a *service_role key* do Supabase no app nem no repositório:
+> tudo o que vai no app pode ser lido por qualquer pessoa. A proteção dos dados vem das regras do
+> banco (RLS).
+
+### 9.2 Supabase
+
+- **Local (padrão):** já configurado em `supabase/config.jsonc` (senha mínima de 8 caracteres com
+  letras e números, confirmação de e-mail obrigatória e e-mails em português).
+- **Na nuvem (para uso real, ainda não criado):** criar um projeto no Supabase (região
+  `sa-east-1`, São Paulo), aplicar as migrations (`npx supabase link` e `npx supabase db push`),
+  copiar os modelos de `supabase/templates/` em *Authentication → Emails* e configurar um SMTP
+  próprio. **Não** rode o `seed.sql` na nuvem.
+
+### 9.3 Google Agenda (opcional)
+
+O app usa o escopo mínimo `calendar.app.created`: só acessa o calendário "Atendimentos" que ele
+mesmo cria, nunca a agenda pessoal. Nenhum token do Google é guardado pelo app ou pelo banco.
+
+**Na web:**
+1. No [Google Cloud Console](https://console.cloud.google.com), crie um projeto e ative a
+   **Google Calendar API** (APIs e serviços → Biblioteca).
+2. Em **Google Auth Platform**: preencha o *Branding*; em *Público-alvo* deixe **"Em teste"** e
+   adicione sua conta em **Usuários de teste**; em *Clientes*, crie um cliente **Aplicativo da Web**
+   com a origem JavaScript `http://localhost:8765`.
+3. Copie o **ID do cliente** para `GOOGLE_WEB_CLIENT_ID` no seu `env/web.json` (**nunca** copie a
+   "chave secreta do cliente") e reinicie o app.
+4. No app: **⚙ Configurações → Conectar Google Agenda**. O aviso "O Google não verificou este
+   app" é esperado no modo de teste: clique em **Continuar**.
+
+**No Android (ainda não configurado nem testado):** é preciso um segundo cliente OAuth do tipo
+**Android**, com o pacote `br.com.agendanexo.app` e o **SHA-1** do certificado que assina o APK
+(o de debug aparece com `cd android; .\gradlew signingReport`). No APK de teste o Google Agenda
+aparece como "Indisponível neste ambiente".
+
+---
+
+## 10. Problemas comuns e soluções
 
 | Problema | Causa provável | Solução |
 |---|---|---|
-| `flutter` (ou `node`, `docker`) não é reconhecido | O terminal foi aberto antes da instalação | Feche e abra o terminal. Confira se `C:\dev\flutter\bin` está no Path. |
-| `flutter devices` não mostra o Chrome | Chrome não instalado ou fora do local padrão | Instale o Chrome. Se ele estiver em outro local, defina a variável `CHROME_EXECUTABLE` com o caminho do `chrome.exe`. |
-| `npx supabase start` falha com erro de Docker | Docker Desktop fechado ou ainda iniciando | Abra o Docker Desktop, espere "Engine running" e rode de novo. |
-| Erro de porta em uso ao iniciar o Supabase | Outra instância do Supabase em execução | Rode `npx supabase stop` e depois `npx supabase start`. |
-| A página fica em branco e o terminal mostra "Configuração ausente" ou "deve ser a chave pública" | `env/web.json` ausente, incompleto ou com a chave errada | Refaça a seção 6.5 e confira se a chave começa com `sb_publishable_`. |
-| "Sem conexão com o servidor" no app | Supabase local parado | Rode `npx supabase start`. |
-| `Failed to bind web development server` | Porta 8765 ocupada | Feche a outra execução do Flutter, ou veja quem usa a porta (seção 7). |
-| O código de confirmação não chega | Os e-mails locais não saem do computador | Abra o Mailpit: http://127.0.0.1:54324. |
-| "Configurações → Google Agenda: Indisponível" | `GOOGLE_WEB_CLIENT_ID` vazio | Normal sem Google. Para ativar, veja a seção 8.3. |
-| A janela do Google não abre | Popup bloqueado pelo Chrome | Permita pop-ups para `localhost:8765` (ícone na barra de endereço). |
-| Erro `origin_mismatch` ou `redirect_uri_mismatch` | Origem não cadastrada no Google Cloud | Cadastre exatamente `http://localhost:8765` no cliente OAuth Web. |
-| Erro `access_denied` no Google | Conta fora da lista de testadores | Inclua a conta em **Usuários de teste** no Google Cloud. |
-| Erros estranhos de arquivo travado ao compilar | Projeto em pasta sincronizada (OneDrive, Dropbox) | Clone o projeto em uma pasta fora da sincronização, como `C:\projetos`. |
+| `flutter` (ou `git`, `node`, `docker`) "não é reconhecido" | PowerShell aberto antes da instalação, ou Path errado | Feche e abra o PowerShell. Confira se `C:\dev\flutter\bin` está no Path (seção 5.1). |
+| `flutter devices` não mostra o Chrome | Chrome ausente ou em outro local | Instale o Chrome, ou defina a variável `CHROME_EXECUTABLE` com o caminho do `chrome.exe`. |
+| `npx supabase start` falha falando de Docker | Docker Desktop fechado ou iniciando | Abra o Docker Desktop, espere "Engine running" e rode de novo. |
+| `bind: ... forbidden by its access permissions` ao iniciar o Supabase | O Windows reservou as portas 54321–54327 (serviço WinNAT) | Em um PowerShell **como administrador**: `net stop winnat` e depois `net start winnat`. Rode `npx supabase start` de novo. |
+| Página em branco e o PowerShell mostra "Configuração ausente" ou "deve ser a chave pública" | `env/web.json` ausente ou errado | Refaça a seção 5.5. A chave começa com `sb_publishable_`. |
+| "Sem conexão com o servidor" no app | Supabase local parado | `npx supabase start` (com o Docker aberto). |
+| `Failed to bind web development server` | Porta 8765 ocupada | Feche a outra execução do Flutter. Para ver quem usa a porta: `Get-NetTCPConnection -LocalPort 8765`. |
+| O código de confirmação não chega | E-mails locais não saem do computador | Abra o Mailpit: http://127.0.0.1:54324. |
+| Não consigo entrar com a conta de demonstração | O banco foi criado antes da existência do seed | Rode `npx supabase db reset` (apaga os dados locais) ou crie uma conta nova. |
+| Celular: "Não foi possível conectar" na tela "Servidor de teste" | Rede, firewall ou Supabase parado | Mesmo Wi-Fi nos dois aparelhos, rede do Windows como **privada**, regra do firewall criada (seção 7.2) e Supabase rodando. Teste no navegador do celular: `http://<IP>:54321/auth/v1/health` deve responder (mesmo que com erro de chave). |
+| Celular: "Instalação bloqueada" | Instalação de fontes desconhecidas | Permita instalar a partir do app usado para abrir o APK (roteiro Android, seção 2). |
+| `flutter doctor` reclama de licenças do Android | Licenças não aceitas | `flutter doctor --android-licenses` e responda `y`. |
+| Erros de arquivo travado ao compilar | Projeto em pasta sincronizada (OneDrive, Dropbox) | Clone em uma pasta fora da sincronização, como `C:\projetos`. |
+| Google: janela não abre, `origin_mismatch` ou `access_denied` | Pop-up bloqueado, origem não cadastrada ou conta fora dos testadores | Permita pop-ups para `localhost:8765`, cadastre exatamente `http://localhost:8765` e inclua a conta em **Usuários de teste**. |
 
-## 11. Estado do projeto
+## 11. Estado do projeto e limitações
 
-**Disponível e testado:** contas com confirmação de e-mail e recuperação de senha, pacientes,
-agendamentos (RF01, RF02, RF04–RF12), agenda com calendário, regras RN01–RN03 no app e no banco,
-isolamento entre psicólogos e sincronização com o Google Agenda (testada com uma conta Google real
-na web).
+**Testado no computador (Chrome) e por testes automatizados:** todas as funcionalidades da
+seção 2, inclusive regras no banco, isolamento entre usuários, erros de conexão e telas em tamanho
+de celular, tablet e computador.
+
+**Android:** o projeto compila (APK de teste gerado e testes automatizados aprovados), mas
+**ainda não foi validado em um aparelho físico** — use o
+[roteiro de teste Android](docs/roteiro-teste-android.md).
 
 **Limitações conhecidas:**
-- Execução e testes feitos no **navegador**. O projeto Android existe, mas ainda não foi validado em
-  aparelho, e a integração Google no Android exige um cliente OAuth Android (SHA-1).
-- Os dados usam o **Supabase local** (Docker). Não há ainda um ambiente na nuvem publicado.
-- Na web, a autorização do Google dura cerca de 1 hora e é perdida ao recarregar a página. A agenda
-  então mostra o botão **Sincronizar**, que pede a autorização de novo.
-- A sincronização com o Google acontece com o app aberto (ao abrir, ao voltar para o app, ao salvar
-  e pelo botão "Sincronizar").
-- O app do Google está em **modo de teste**: só contas cadastradas como testadoras conseguem
-  conectar.
-- Alterações feitas diretamente no Google Agenda não voltam para o app: o banco é a fonte de
-  verdade.
-- Ao navegar entre telas na web, o endereço na barra do navegador não muda.
-
-**Em desenvolvimento / planejado:**
-- RF03, o painel de BI (opcional);
-- projeto Supabase na nuvem e publicação;
-- exclusão da própria conta (LGPD);
-- validação e build para Android;
-- título configurável dos eventos no Google (ex.: iniciais do paciente).
+- Ainda não há um Supabase na nuvem: os dados ficam no Supabase local (Docker) de cada computador.
+- Google Agenda: o app Google está em **modo de teste** (só contas testadoras conectam); no Android
+  falta o cliente OAuth com SHA-1; na web a autorização dura cerca de 1 hora; a sincronização só
+  acontece com o app aberto; mudanças feitas direto no Google não voltam para o app.
+- Exclusão da própria conta (LGPD) ainda não implementada.
+- Na web, o endereço na barra do navegador nem sempre muda ao navegar entre telas.
 
 ## 12. Segurança e privacidade
 
-- **Isolamento por usuário:** todas as tabelas têm Row Level Security, com uma regra por operação.
-  Testes automáticos comprovam que um psicólogo não lê, altera nem exclui dados de outro.
-- **O banco é a autoridade:** as validações também existem no banco (formato do telefone e do
-  e-mail, horários no passado, conflitos), não só no app.
-- **Minimização no Google:** os eventos levam só "Atendimento" e o horário, sem nome, telefone,
-  e-mail, convidados ou descrição.
-- **Segredos fora do repositório:** os arquivos `env/*.json` são ignorados pelo Git, o app aceita
-  apenas a chave pública do Supabase e nenhum token do Google é armazenado.
-- **Sessão:** guardada cifrada (`flutter_secure_storage`). Na web, a chave de cifragem fica no
-  próprio navegador, o que protege contra leitura casual, mas não contra scripts maliciosos na
-  página.
-- **Dados fictícios:** use apenas dados fictícios em desenvolvimento, testes e demonstrações. O app
-  não é um sistema clínico certificado: o psicólogo é o controlador dos dados perante a LGPD.
+- **Isolamento por usuário:** Row Level Security em todas as tabelas, com testes automáticos que
+  comprovam que um psicólogo não lê, altera nem exclui dados de outro.
+- **O banco é a autoridade:** formato de telefone e e-mail, horário no passado, sobreposição e
+  bloqueios são validados também no banco.
+- **Indicadores sem dados pessoais:** a função de indicadores devolve só números agregados.
+- **Google:** os eventos levam só "Atendimento" e o horário (sem nome, contato ou descrição).
+- **Segredos fora do repositório:** `env/*.json` reais são ignorados pelo Git; o app aceita só a
+  chave pública do Supabase; nenhum token do Google é armazenado.
+- **Dados fictícios:** use apenas dados inventados em desenvolvimento, testes e demonstrações. O
+  app não é um sistema clínico certificado; o psicólogo é o controlador dos dados perante a LGPD.
 
-## 13. Equipe e licença
-
-**Integrantes:**
+## 13. Equipe
 
 - Felipe Yan Cirino Gutierrez
 - Gabriel Augusto da Ressurreição

@@ -1,7 +1,7 @@
 # AgendaNexo: manual de execução e testes (Windows + Chrome)
 
 Guia para executar e testar o app no dia a dia, depois da instalação descrita no
-[README](../README.md#6-instalação). Use **somente dados fictícios**: nada de nomes, telefones ou
+[README](../README.md#5-instalação-passo-a-passo-windows). Use **somente dados fictícios**: nada de nomes, telefones ou
 e-mails reais de pacientes.
 
 - Nos comandos abaixo, `<pasta-do-projeto>` é a pasta onde você clonou o repositório
@@ -40,8 +40,8 @@ Esperado: Flutter 3.50 ou mais novo (Dart 3.14 ou mais novo).
 flutter devices
 ```
 Esperado: uma linha com `Chrome (web)`. Não é preciso ter Android configurado para rodar no
-navegador. Para diagnóstico completo, use `flutter doctor -v`: o aviso de "Android toolchain" e o de
-"Visual Studio" podem ser ignorados neste ambiente.
+navegador (para o Android, veja a seção 7 do README). No `flutter doctor -v`, o aviso de
+"Visual Studio" só afeta apps de Windows e pode ser ignorado.
 
 ### 5. Iniciar o banco de dados local
 
@@ -99,7 +99,8 @@ qualquer janela do Chrome.
 ### 10. Verificar se está funcionando
 
 1. A tela **"Bem-vindo(a) de volta"** aparece (login).
-2. Crie uma conta fictícia (veja o checklist, item A1).
+2. Entre com a conta de demonstração `demo@exemplo.test` (senha no README, seção 5.6), que já tem
+   pacientes, agenda, feriados e bloqueios fictícios, ou crie uma conta fictícia (item A1).
 3. O código de confirmação **não vai para um e-mail real**: abra **http://127.0.0.1:54324**
    (Mailpit), que guarda os e-mails enviados pelo Supabase local.
 
@@ -149,7 +150,7 @@ Esperado: `No issues found!`
 ```powershell
 flutter test
 ```
-Esperado: `All tests passed!`. O contador "~29" são os testes de integração, pulados nesta forma.
+Esperado: `All tests passed!`. O contador "~51" são os testes de integração, pulados nesta forma.
 
 Testes de integração **reais** contra o banco local (criam usuários fictícios):
 ```powershell
@@ -231,6 +232,46 @@ Pré-requisito: a sua conta Google deve estar em **Usuários de teste** no Googl
 
 Se o popup do Google não abrir, permita pop-ups para `localhost:8765` no Chrome
 (ícone na barra de endereço) e tente de novo.
+
+### F. Configuração da agenda [BD]
+
+| # | Teste | Resultado esperado |
+|---|---|---|
+| F1 | ⚙ Configurações → **Agenda**. | Jornada padrão: segunda a sexta, 08:00–12:00 e 13:00–18:00 ("Total: 45 h por semana"); sábado e domingo "Sem atendimento". |
+| F2 | Ligue o **sábado**, ajuste um intervalo e toque em **Salvar configuração**. Volte e abra de novo. | "Configuração da agenda salva." A configuração continua lá. |
+| F3 | Mude os limites das cores de ocupação e salve. Abra a agenda. | As cores dos dias mudam conforme os novos limites. |
+
+### G. Feriados [BD]
+
+| # | Teste | Resultado esperado |
+|---|---|---|
+| G1 | ⚙ Configurações → **Feriados**. | Lista dos feriados nacionais do ano (inclui Carnaval e Corpus Christi como ponto facultativo). As setas trocam o ano. |
+| G2 | **Novo feriado** municipal anual (ex.: dia 25 de janeiro) → Salvar. Tente cadastrar outro no mesmo dia. | O primeiro aparece na lista; o segundo é recusado ("Já existe um feriado cadastrado nesse dia."). |
+| G3 | Na agenda, toque num feriado. Depois, **Novo agendamento** nesse dia. | O nome do feriado aparece no dia e o formulário avisa, **sem impedir** o agendamento. |
+
+### H. Bloqueios [BD]
+
+| # | Teste | Resultado esperado |
+|---|---|---|
+| H1 | ⚙ Configurações → **Bloqueios** → **Novo bloqueio** de dia inteiro num dia com atendimentos. | O formulário lista os atendimentos já marcados; ao salvar, avisa que foram **mantidos**. |
+| H2 | Na agenda, o dia bloqueado. | Fundo cinza; ao tocar, "Bloqueado · dia inteiro · ...". Bloqueio de algumas horas aparece com contorno. |
+| H3 | Tente marcar um atendimento dentro do bloqueio. | Recusado: "Esse horário está bloqueado na agenda...". |
+| H4 | Exclua o bloqueio (com confirmação). | O dia volta a aceitar atendimentos. |
+
+### I. Ocupação e indicadores [BD]
+
+| # | Teste | Resultado esperado |
+|---|---|---|
+| I1 | Na agenda (conta de demonstração), observe as barrinhas sob os dias e a legenda. | Cores de ocupação baixa, moderada, alta e lotada; o dia selecionado mostra "Ocupação X% · Faixa (h de h)". |
+| I2 | Início → **Indicadores**; use as setas para trocar de mês. | Números do mês (atendimentos, comparecimento, cancelamentos, ocupação...) e gráficos; tocar numa barra mostra o valor; "Ver em tabela" lista os dados. |
+| I3 | Abra um mês sem atendimentos. | "Nenhum atendimento neste mês.", sem gráficos vazios. |
+
+### J. Telas pequenas e erros de conexão [BD]
+
+| # | Teste | Resultado esperado |
+|---|---|---|
+| J1 | No Chrome, F12 → ícone de celular (Toggle device toolbar) → escolha um celular. Navegue por agenda, indicadores e configurações. | Tudo cabe na tela, sem textos cortados; indicadores em duas colunas. |
+| J2 | Com o app aberto, rode `npx supabase stop` e troque de tela. Depois `npx supabase start` e toque em **Tentar novamente**. | Mensagem de falta de conexão com "Tentar novamente"; depois os dados voltam. |
 
 ### E. Segurança e isolamento [BD]
 
