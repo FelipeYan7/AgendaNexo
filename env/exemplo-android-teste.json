@@ -1,0 +1,6 @@
+{
+  "SERVIDOR_CONFIGURAVEL": true,
+  "SUPABASE_URL": "",
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_... (copie de: npx supabase status)",
+  "GOOGLE_WEB_CLIENT_ID": ""
+}

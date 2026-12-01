@@ -25,6 +25,12 @@ void main() {
       expect(Formatadores.duracao(60), '1 h');
       expect(Formatadores.duracao(90), '1 h 30 min');
     });
+    test('percentual: abaixo de 1% não aparece como zero', () {
+      expect(Formatadores.percentual(0), '0%');
+      expect(Formatadores.percentual(0.4), '<1%');
+      expect(Formatadores.percentual(42.6), '43%');
+      expect(Formatadores.percentual(111.1), '111%');
+    });
   });
 
   group('Formatadores.telefone', () {

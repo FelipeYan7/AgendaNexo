@@ -8,14 +8,19 @@ import '../../nucleo/formatadores.dart';
 import '../../nucleo/tema/cores_aplicativo.dart';
 import '../../nucleo/tema/espacos.dart';
 import '../../dados/repositorios/repositorio_agendamento.dart';
+import '../../dados/repositorios/repositorio_bloqueios.dart';
+import '../../dados/repositorios/repositorio_configuracao_agenda.dart';
+import '../../dados/repositorios/repositorio_feriados.dart';
 import '../../dados/repositorios/repositorio_sincronizacao.dart';
 import '../../dominio/modelos/agendamento.dart';
 import '../comum/componentes/estado_vazio.dart';
-import '../comum/componentes/material_legado.dart';
 import '../comum/componentes/mensagens.dart';
 import 'componentes/confirmar_exclusao.dart';
 import 'componentes/aviso_sincronizacao.dart';
+import 'componentes/calendario_agenda.dart';
 import 'componentes/item_agendamento.dart';
+import 'componentes/legenda_agenda.dart';
+import 'componentes/ocupacao_agenda.dart';
 import 'controladores/controlador_agenda.dart';
 
 /// Tela de agenda (Tela 3): calendário mensal; ao tocar num dia, lista os
@@ -30,6 +35,9 @@ class TelaAgenda extends StatefulWidget {
 class _TelaAgendaState extends State<TelaAgenda> {
   late final _controlador = ControladorAgenda(
     context.read<RepositorioAgendamento>(),
+    feriados: context.read<RepositorioFeriados>(),
+    bloqueios: context.read<RepositorioBloqueios>(),
+    configuracao: context.read<RepositorioConfiguracaoAgenda>(),
   )..carregar();
   CalendarFormat _formato = CalendarFormat.month;
   late final RepositorioSincronizacao _sinc = context
@@ -112,7 +120,12 @@ class _TelaAgendaState extends State<TelaAgenda> {
                   padding: const EdgeInsets.only(bottom: 96),
                   children: [
                     const AvisoSincronizacao(),
-                    _calendario(context),
+                    CalendarioAgenda(
+                      controlador: _controlador,
+                      formato: _formato,
+                      aoMudarFormato: (f) => setState(() => _formato = f),
+                    ),
+                    LegendaAgenda(ocupacao: _controlador.limites != null),
                     if (_controlador.carregando)
                       const LinearProgressIndicator(),
                     const Divider(height: 1),
@@ -121,52 +134,6 @@ class _TelaAgendaState extends State<TelaAgenda> {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _calendario(BuildContext context) {
-    final esquema = Theme.of(context).colorScheme;
-    final hoje = DateTime.now();
-    // table_calendar ainda depende do Material antigo (ver MaterialLegado).
-    return MaterialLegado(
-      child: TableCalendar<Agendamento>(
-        locale: 'pt_BR',
-        firstDay: DateTime(hoje.year - 2),
-        lastDay: DateTime(hoje.year + 3, 12, 31),
-        focusedDay: _controlador.mesFocado,
-        selectedDayPredicate: (d) => isSameDay(d, _controlador.diaSelecionado),
-        calendarFormat: _formato,
-        availableCalendarFormats: const {
-          CalendarFormat.month: 'Mês',
-          CalendarFormat.week: 'Semana',
-        },
-        onFormatChanged: (f) => setState(() => _formato = f),
-        startingDayOfWeek: StartingDayOfWeek.sunday,
-        // Marcadores: atendimentos não cancelados do dia.
-        eventLoader: (d) => _controlador
-            .doDia(d)
-            .where((a) => a.status != StatusAgendamento.cancelado)
-            .toList(),
-        onDaySelected: (dia, _) => _controlador.selecionarDia(dia),
-        onPageChanged: _controlador.mudarMes,
-        headerStyle: const HeaderStyle(titleCentered: true),
-        calendarStyle: CalendarStyle(
-          markersMaxCount: 3,
-          markerDecoration: const BoxDecoration(
-            color: CoresAplicativo.secundaria,
-            shape: BoxShape.circle,
-          ),
-          todayDecoration: BoxDecoration(
-            color: esquema.primaryContainer,
-            shape: BoxShape.circle,
-          ),
-          todayTextStyle: TextStyle(color: esquema.onPrimaryContainer),
-          selectedDecoration: const BoxDecoration(
-            color: CoresAplicativo.primaria,
-            shape: BoxShape.circle,
           ),
         ),
       ),
@@ -201,6 +168,42 @@ class _TelaAgendaState extends State<TelaAgenda> {
     final itens = _controlador.doDiaSelecionado;
     return [
       titulo,
+      if ((_controlador.ocupacaoDoDiaSelecionado, _controlador.limites) case (
+        final ocupacao?,
+        final limites?,
+      ))
+        ResumoOcupacao(ocupacao: ocupacao, limites: limites),
+      if (_controlador.ocupacaoIndisponivel)
+        const Padding(
+          padding: EdgeInsets.fromLTRB(Espacos.md, 0, Espacos.md, Espacos.sm),
+          child: Text(
+            'Não foi possível carregar a configuração da agenda; a ocupação '
+            'não está sendo exibida.',
+            style: TextStyle(color: CoresAplicativo.alerta),
+          ),
+        ),
+      FeriadosDoDia(feriados: _controlador.feriadosDoDiaSelecionado),
+      BloqueiosDoDia(
+        dia: _controlador.diaSelecionado,
+        bloqueios: _controlador.bloqueiosDoDiaSelecionado,
+      ),
+      if (_controlador.bloqueiosIncompletos)
+        const Padding(
+          padding: EdgeInsets.fromLTRB(Espacos.md, 0, Espacos.md, Espacos.sm),
+          child: Text(
+            'Não foi possível carregar os bloqueios da agenda.',
+            style: TextStyle(color: CoresAplicativo.alerta),
+          ),
+        ),
+      if (_controlador.feriadosIncompletos)
+        const Padding(
+          padding: EdgeInsets.fromLTRB(Espacos.md, 0, Espacos.md, Espacos.sm),
+          child: Text(
+            'Não foi possível carregar seus feriados cadastrados; '
+            'exibindo só os nacionais.',
+            style: TextStyle(color: CoresAplicativo.alerta),
+          ),
+        ),
       if (_controlador.erro != null)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Espacos.md),

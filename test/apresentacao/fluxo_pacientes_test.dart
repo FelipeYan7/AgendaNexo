@@ -5,6 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../falsos/repositorio_agendamento_falso.dart';
 import '../falsos/repositorio_autenticacao_falso.dart';
+import '../falsos/repositorio_bloqueios_falso.dart';
+import '../falsos/repositorio_configuracao_agenda_falso.dart';
+import '../falsos/repositorio_feriados_falso.dart';
+import '../falsos/repositorio_indicadores_falso.dart';
 import '../falsos/google_falso.dart';
 import '../falsos/repositorio_paciente_falso.dart';
 
@@ -28,6 +32,10 @@ void main() {
         repositorioPaciente: repositorio,
         repositorioAgendamento: RepositorioAgendamentoFalso(),
         repositorioSincronizacao: RepositorioSincronizacaoFalso(),
+        repositorioConfiguracaoAgenda: RepositorioConfiguracaoAgendaFalso(),
+        repositorioFeriados: RepositorioFeriadosFalso(),
+        repositorioBloqueios: RepositorioBloqueiosFalso(),
+        repositorioIndicadores: RepositorioIndicadoresFalso(),
       ),
     );
     await tester.pumpAndSettle();
@@ -64,6 +72,11 @@ void main() {
     await tester.enterText(campo('E-mail (opcional)'), 'invalido');
     await tocar(tester, find.widgetWithText(FilledButton, 'Cadastrar'));
     expect(find.text('Informe um e-mail válido.'), findsOneWidget);
+
+    // Corrigir o campo apaga o erro enquanto se digita (sem sair do campo).
+    await tester.enterText(campo('E-mail (opcional)'), 'bruno@exemplo.test');
+    await tester.pump();
+    expect(find.text('Informe um e-mail válido.'), findsNothing);
 
     await tester.enterText(campo('E-mail (opcional)'), '');
     await tocar(tester, find.widgetWithText(FilledButton, 'Cadastrar'));

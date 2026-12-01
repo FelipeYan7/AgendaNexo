@@ -1,7 +1,12 @@
 import '../../../nucleo/resultado.dart';
 import '../../../dados/repositorios/repositorio_agendamento.dart';
+import '../../../dados/repositorios/repositorio_bloqueios.dart';
+import '../../../dados/repositorios/repositorio_feriados.dart';
 import '../../../dados/repositorios/repositorio_paciente.dart';
+import '../../../dominio/calendario/feriados.dart';
 import '../../../dominio/modelos/agendamento.dart';
+import '../../../dominio/modelos/bloqueio_agenda.dart';
+import '../../../dominio/modelos/feriado_personalizado.dart';
 import '../../../dominio/modelos/paciente.dart';
 import '../../comum/controlador_acao.dart';
 
@@ -13,6 +18,8 @@ class ControladorFormularioAgendamento extends ControladorAcao {
   ControladorFormularioAgendamento(
     this._agendamentos,
     this._pacientes, {
+    required this._feriados,
+    required this._bloqueios,
     this.agendamentoId,
     Agendamento? inicial,
     DateTime? diaInicial,
@@ -26,6 +33,8 @@ class ControladorFormularioAgendamento extends ControladorAcao {
 
   final RepositorioAgendamento _agendamentos;
   final RepositorioPaciente _pacientes;
+  final RepositorioFeriados _feriados;
+  final RepositorioBloqueios _bloqueios;
   final DateTime Function() _agora;
   final String? agendamentoId;
 
@@ -34,6 +43,8 @@ class ControladorFormularioAgendamento extends ControladorAcao {
 
   Agendamento? _original;
   List<Paciente> _listaPacientes = const [];
+  List<FeriadoPersonalizado> _personalizados = const [];
+  List<BloqueioAgenda> _listaBloqueios = const [];
   bool _carregandoDados = false;
   ErroAplicativo? _erroCarga;
 
@@ -65,6 +76,19 @@ class ControladorFormularioAgendamento extends ControladorAcao {
   List<Paciente> get pacientesDisponiveis => [
     for (final p in _listaPacientes)
       if (p.ativo || p.id == _original?.pacienteId) p,
+  ];
+
+  /// Feriados na data escolhida. Só geram aviso: o agendamento continua
+  /// permitido (decisão do usuário).
+  List<Feriado> get feriadosNaData =>
+      CalendarioFeriados.noPeriodo(_data, _data, _personalizados)[_data] ??
+      const [];
+
+  /// Bloqueios com alguma parte na data escolhida (informativo; o horário
+  /// é validado em [validar]).
+  List<BloqueioAgenda> get bloqueiosNaData => [
+    for (final b in _listaBloqueios)
+      if (b.trechoNoDia(_data) != null) b,
   ];
 
   List<int> get duracoes =>
@@ -106,7 +130,18 @@ class ControladorFormularioAgendamento extends ControladorAcao {
       }
     }
     if (_erroCarga == null) {
-      switch (await _pacientes.listar()) {
+      // Feriados personalizados: falha não impede agendar; o aviso fica
+      // só com os nacionais.
+      // Bloqueios: falha não impede o formulário; o banco recusa o horário
+      // bloqueado de qualquer forma.
+      final (pacientes, feriados, bloqueios) = await (
+        _pacientes.listar(),
+        _feriados.listar(),
+        _bloqueios.listar(de: hoje),
+      ).wait;
+      if (feriados case Sucesso(:final valor)) _personalizados = valor;
+      if (bloqueios case Sucesso(:final valor)) _listaBloqueios = valor;
+      switch (pacientes) {
         case Sucesso(:final valor):
           _listaPacientes = valor;
         case Falha(:final erro):
@@ -138,6 +173,17 @@ class ControladorFormularioAgendamento extends ControladorAcao {
   /// status de um atendimento passado (ex.: "Realizado") é permitido.
   bool get _inicioAlterado => _original == null || inicio != _original!.inicio;
 
+  /// Mesma regra do trigger do banco: o bloqueio impede criar, mover ou
+  /// reativar; mudar só a situação de quem já estava no período é permitido.
+  bool get _ocupaNovoHorario {
+    final o = _original;
+    return _status == StatusAgendamento.agendado &&
+        (o == null ||
+            inicio != o.inicio ||
+            fim != o.fim ||
+            o.status != StatusAgendamento.agendado);
+  }
+
   /// Validação no app (o banco valida de novo). Retorna a primeira
   /// mensagem de erro ou `null`.
   String? validar() {
@@ -146,6 +192,16 @@ class ControladorFormularioAgendamento extends ControladorAcao {
     if (i == null) return 'Escolha o horário.';
     if (_inicioAlterado && i.isBefore(_agora())) {
       return 'Escolha uma data e um horário futuros.';
+    }
+    if (_ocupaNovoHorario) {
+      final f = fim!;
+      for (final b in _listaBloqueios) {
+        if (b.sobrepoe(i, f)) {
+          final motivo = b.motivo == null ? '' : ' — ${b.motivo}';
+          return 'Esse horário está bloqueado na agenda$motivo. '
+              'Escolha outro horário.';
+        }
+      }
     }
     return null;
   }

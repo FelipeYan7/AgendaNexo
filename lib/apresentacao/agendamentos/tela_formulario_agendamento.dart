@@ -6,12 +6,15 @@ import '../../nucleo/formatadores.dart';
 import '../../nucleo/resultado.dart';
 import '../../nucleo/tema/espacos.dart';
 import '../../dados/repositorios/repositorio_agendamento.dart';
+import '../../dados/repositorios/repositorio_bloqueios.dart';
+import '../../dados/repositorios/repositorio_feriados.dart';
 import '../../dados/repositorios/repositorio_paciente.dart';
 import '../../dados/repositorios/repositorio_sincronizacao.dart';
 import '../../dominio/modelos/agendamento.dart';
 import '../comum/componentes/botao_primario.dart';
 import '../comum/componentes/estado_vazio.dart';
 import '../comum/componentes/mensagens.dart';
+import 'componentes/avisos_da_data.dart';
 import 'componentes/confirmar_exclusao.dart';
 import 'componentes/seletor_paciente.dart';
 import 'controladores/controlador_formulario_agendamento.dart';
@@ -40,6 +43,8 @@ class _TelaFormularioAgendamentoState extends State<TelaFormularioAgendamento> {
   late final _controlador = ControladorFormularioAgendamento(
     context.read<RepositorioAgendamento>(),
     context.read<RepositorioPaciente>(),
+    feriados: context.read<RepositorioFeriados>(),
+    bloqueios: context.read<RepositorioBloqueios>(),
     agendamentoId: widget.agendamentoId,
     inicial: widget.inicial,
     diaInicial: widget.diaInicial,
@@ -178,6 +183,11 @@ class _TelaFormularioAgendamentoState extends State<TelaFormularioAgendamento> {
                 icone: Icons.calendar_today_outlined,
                 valor: Formatadores.data(_controlador.data),
                 aoTocar: _escolherData,
+              ),
+              AvisosDaData(
+                data: _controlador.data,
+                feriados: _controlador.feriadosNaData,
+                bloqueios: _controlador.bloqueiosNaData,
               ),
               const SizedBox(height: Espacos.md),
               CampoSeletor(

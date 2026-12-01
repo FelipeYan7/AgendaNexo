@@ -24,4 +24,23 @@ abstract final class CoresAplicativo {
   static const sucesso = Color(0xFF2E7D5B);
   static const alerta = Color(0xFF9A6700);
   static const erro = Color(0xFFB3261E);
+
+  /// Marcação de feriados no calendário (contraste AA sobre branco).
+  static const feriado = alerta;
+
+  /// Números dos sábados e domingos no calendário.
+  static const fimDeSemana = textoSecundario;
+
+  /// Fundo dos dias com bloqueio no calendário (cinza-azulado, sem afetar
+  /// o contraste dos números).
+  static const bloqueio = Color(0xFFDCE3EA);
+
+  /// Faixas de ocupação (agenda e indicadores): verde-água → azul → anil,
+  /// e vermelho para lotada. Validadas para daltonismo (ΔE ≥ 15 entre
+  /// vizinhas). A baixa tem contraste < 3:1 sobre branco, por isso a
+  /// ocupação sempre vem também em texto (resumo, dica e tabela).
+  static const ocupacaoBaixa = Color(0xFF45BBA0);
+  static const ocupacaoModerada = Color(0xFF2F86C9);
+  static const ocupacaoAlta = Color(0xFF3C43A3);
+  static const ocupacaoLotada = Color(0xFFD23F2A);
 }

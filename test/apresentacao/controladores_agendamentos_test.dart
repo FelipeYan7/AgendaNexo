@@ -1,11 +1,19 @@
 import 'package:agenda_nexo/nucleo/resultado.dart';
+import 'package:agenda_nexo/dominio/calendario/feriados.dart';
 import 'package:agenda_nexo/dominio/modelos/agendamento.dart';
+import 'package:agenda_nexo/dominio/modelos/bloqueio_agenda.dart';
+import 'package:agenda_nexo/dominio/modelos/configuracao_agenda.dart';
+import 'package:agenda_nexo/dominio/modelos/limites_ocupacao.dart';
+import 'package:agenda_nexo/dominio/modelos/feriado_personalizado.dart';
 import 'package:agenda_nexo/dominio/modelos/paciente.dart';
 import 'package:agenda_nexo/apresentacao/agendamentos/controladores/controlador_agenda.dart';
 import 'package:agenda_nexo/apresentacao/agendamentos/controladores/controlador_formulario_agendamento.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../falsos/repositorio_agendamento_falso.dart';
+import '../falsos/repositorio_bloqueios_falso.dart';
+import '../falsos/repositorio_configuracao_agenda_falso.dart';
+import '../falsos/repositorio_feriados_falso.dart';
 import '../falsos/repositorio_paciente_falso.dart';
 
 /// "Agora" fixo para os testes: segunda-feira, 30/11/2026, 10:00.
@@ -39,8 +47,20 @@ void main() {
   group('ControladorFormularioAgendamento', () {
     late RepositorioAgendamentoFalso agendamentos;
     late RepositorioPacienteFalso pacientes;
+    late RepositorioFeriadosFalso feriados;
+    late RepositorioBloqueiosFalso bloqueios;
 
     setUp(() {
+      bloqueios = RepositorioBloqueiosFalso();
+      feriados = RepositorioFeriadosFalso(const [
+        FeriadoPersonalizado(
+          id: 'f1',
+          nome: 'Folga',
+          abrangencia: AbrangenciaFeriado.pessoal,
+          dia: 4,
+          mes: 12,
+        ),
+      ]);
       pacientes = RepositorioPacienteFalso([_ana, _bia]);
       agendamentos = RepositorioAgendamentoFalso(
         pacientes: [_ana, _bia],
@@ -52,6 +72,8 @@ void main() {
         ControladorFormularioAgendamento(
           agendamentos,
           pacientes,
+          feriados: feriados,
+          bloqueios: bloqueios,
           diaInicial: dia,
           agora: _relogio,
         );
@@ -114,6 +136,110 @@ void main() {
       expect((r as Falha).erro.mensagem, contains('Já existe'));
     });
 
+    test('avisa sobre feriado na data, sem bloquear o agendamento', () async {
+      final controlador = novo(dia: DateTime(2026, 12, 25));
+      await controlador.carregar();
+      expect(controlador.feriadosNaData.single.nome, 'Natal');
+
+      controlador.escolherData(DateTime(2026, 12, 4));
+      expect(controlador.feriadosNaData.single.tipo, TipoFeriado.pessoal);
+
+      controlador.escolherData(DateTime(2026, 12, 3));
+      expect(controlador.feriadosNaData, isEmpty);
+
+      controlador
+        ..escolherPaciente(_ana)
+        ..escolherData(DateTime(2026, 12, 25))
+        ..escolherHorario((hora: 10, minuto: 0));
+      expect(await controlador.salvar(), isA<Sucesso<Agendamento>>());
+    });
+
+    test('falha ao buscar feriados não impede o formulário', () async {
+      feriados.proximoErro = const ErroAplicativo(
+        TipoErro.semConexao,
+        'Sem conexão.',
+      );
+      final controlador = novo(dia: DateTime(2026, 12, 4));
+      await controlador.carregar();
+      expect(controlador.erroCarga, isNull);
+      expect(controlador.pacientesDisponiveis, [_ana]);
+      expect(controlador.feriadosNaData, isEmpty);
+    });
+
+    test('recusa horário bloqueado e mostra o bloqueio do dia', () async {
+      bloqueios.bloqueios.add(
+        BloqueioAgenda(
+          id: 'b1',
+          inicio: DateTime(2026, 12, 3, 8),
+          fim: DateTime(2026, 12, 3, 12),
+          motivo: 'Congresso',
+        ),
+      );
+      final controlador = novo(dia: DateTime(2026, 12, 3));
+      await controlador.carregar();
+      expect(controlador.bloqueiosNaData.single.id, 'b1');
+
+      controlador
+        ..escolherPaciente(_ana)
+        ..escolherHorario((hora: 11, minuto: 30));
+      expect(
+        controlador.validar(),
+        'Esse horário está bloqueado na agenda — Congresso. '
+        'Escolha outro horário.',
+      );
+      expect(await controlador.salvar(), isA<Falha<Agendamento>>());
+      expect(
+        agendamentos.chamadas.where((c) => c.startsWith('criar')),
+        isEmpty,
+      );
+
+      // Logo depois do fim do bloqueio é permitido.
+      controlador.escolherHorario((hora: 12, minuto: 0));
+      expect(controlador.validar(), isNull);
+
+      controlador.escolherData(DateTime(2026, 12, 4));
+      expect(controlador.bloqueiosNaData, isEmpty);
+    });
+
+    test('no bloqueio: muda só a situação, mas não reativa', () async {
+      final dentro = _agendamento('a1', DateTime(2026, 12, 3, 9));
+      agendamentos.agendamentos.add(dentro);
+      bloqueios.bloqueios.add(
+        BloqueioAgenda(
+          id: 'b1',
+          inicio: DateTime(2026, 12, 3),
+          fim: DateTime(2026, 12, 4),
+        ),
+      );
+      final controlador = ControladorFormularioAgendamento(
+        agendamentos,
+        pacientes,
+        feriados: feriados,
+        bloqueios: bloqueios,
+        agendamentoId: 'a1',
+        inicial: dentro,
+        agora: _relogio,
+      );
+      await controlador.carregar();
+      controlador.escolherStatus(StatusAgendamento.cancelado);
+      expect(controlador.validar(), isNull);
+      expect(await controlador.salvar(), isA<Sucesso<Agendamento>>());
+
+      controlador.escolherStatus(StatusAgendamento.agendado);
+      expect(controlador.validar(), contains('bloqueado'));
+    });
+
+    test('falha ao buscar bloqueios não impede o formulário', () async {
+      bloqueios.proximoErro = const ErroAplicativo(
+        TipoErro.semConexao,
+        'Sem conexão.',
+      );
+      final controlador = novo(dia: DateTime(2026, 12, 3));
+      await controlador.carregar();
+      expect(controlador.erroCarga, isNull);
+      expect(controlador.bloqueiosNaData, isEmpty);
+    });
+
     test('edição de atendimento passado permite mudar só a situação', () async {
       final passado = _agendamento(
         'a1',
@@ -124,6 +250,8 @@ void main() {
       final controlador = ControladorFormularioAgendamento(
         agendamentos,
         pacientes,
+        feriados: feriados,
+        bloqueios: bloqueios,
         agendamentoId: 'a1',
         inicial: passado,
         agora: _relogio,
@@ -147,6 +275,8 @@ void main() {
       final controlador = ControladorFormularioAgendamento(
         agendamentos,
         pacientes,
+        feriados: feriados,
+        bloqueios: bloqueios,
         agendamentoId: 'a1',
         agora: _relogio,
       );
@@ -168,6 +298,9 @@ void main() {
       );
       final controlador = ControladorAgenda(
         repositorio,
+        feriados: RepositorioFeriadosFalso(),
+        bloqueios: RepositorioBloqueiosFalso(),
+        configuracao: RepositorioConfiguracaoAgendaFalso(),
         hoje: DateTime(2026, 12, 1, 12),
       );
       await controlador.carregar();
@@ -182,6 +315,9 @@ void main() {
       final repositorio = RepositorioAgendamentoFalso();
       final controlador = ControladorAgenda(
         repositorio,
+        feriados: RepositorioFeriadosFalso(),
+        bloqueios: RepositorioBloqueiosFalso(),
+        configuracao: RepositorioConfiguracaoAgendaFalso(),
         hoje: DateTime(2026, 12, 1),
       );
       await controlador.carregar();
@@ -189,6 +325,149 @@ void main() {
       expect(repositorio.chamadas, ['listar']);
       await controlador.mudarMes(DateTime(2027, 1, 1));
       expect(repositorio.chamadas, ['listar', 'listar']);
+    });
+
+    test('feriados nacionais e personalizados do período', () async {
+      final feriados = RepositorioFeriadosFalso(const [
+        FeriadoPersonalizado(
+          id: 'f1',
+          nome: 'Aniversário da cidade',
+          abrangencia: AbrangenciaFeriado.municipal,
+          dia: 8,
+          mes: 12,
+        ),
+      ]);
+      final controlador = ControladorAgenda(
+        RepositorioAgendamentoFalso(),
+        feriados: feriados,
+        bloqueios: RepositorioBloqueiosFalso(),
+        configuracao: RepositorioConfiguracaoAgendaFalso(),
+        hoje: DateTime(2026, 12, 1),
+      );
+      await controlador.carregar();
+      expect(controlador.feriadosIncompletos, isFalse);
+      expect(
+        controlador.feriadosDo(DateTime(2026, 12, 25)).single.nome,
+        'Natal',
+      );
+      expect(
+        controlador.feriadosDo(DateTime(2026, 12, 8)).single.tipo,
+        TipoFeriado.municipal,
+      );
+      // Margem da grade: 1º de janeiro do ano seguinte também aparece.
+      expect(controlador.feriadosDo(DateTime(2027, 1, 1)), isNotEmpty);
+      expect(controlador.feriadosDoDiaSelecionado, isEmpty);
+
+      // Os personalizados são buscados uma vez só.
+      await controlador.mudarMes(DateTime(2027, 1, 1));
+      expect(feriados.chamadas, ['listar']);
+    });
+
+    test('falha nos feriados personalizados mantém os nacionais', () async {
+      final feriados = RepositorioFeriadosFalso()
+        ..proximoErro = const ErroAplicativo(
+          TipoErro.semConexao,
+          'Sem conexão.',
+        );
+      final controlador = ControladorAgenda(
+        RepositorioAgendamentoFalso(),
+        feriados: feriados,
+        bloqueios: RepositorioBloqueiosFalso(),
+        configuracao: RepositorioConfiguracaoAgendaFalso(),
+        hoje: DateTime(2026, 12, 1),
+      );
+      await controlador.carregar();
+      expect(controlador.carregou, isTrue);
+      expect(controlador.feriadosIncompletos, isTrue);
+      expect(controlador.feriadosDo(DateTime(2026, 12, 25)), isNotEmpty);
+
+      // Nova tentativa na próxima carga.
+      await controlador.carregar();
+      expect(controlador.feriadosIncompletos, isFalse);
+    });
+
+    test('bloqueios do período, por dia', () async {
+      final bloqueios = RepositorioBloqueiosFalso([
+        BloqueioAgenda(
+          id: 'b1',
+          inicio: DateTime(2026, 12, 9, 14),
+          fim: DateTime(2026, 12, 10, 10),
+          motivo: 'Viagem',
+        ),
+      ]);
+      final controlador = ControladorAgenda(
+        RepositorioAgendamentoFalso(),
+        feriados: RepositorioFeriadosFalso(),
+        bloqueios: bloqueios,
+        configuracao: RepositorioConfiguracaoAgendaFalso(),
+        hoje: DateTime(2026, 12, 9),
+      );
+      await controlador.carregar();
+      expect(controlador.bloqueiosDoDiaSelecionado.single.motivo, 'Viagem');
+      expect(controlador.bloqueiosDo(DateTime(2026, 12, 10)), hasLength(1));
+      expect(controlador.bloqueiosDo(DateTime(2026, 12, 11)), isEmpty);
+      expect(controlador.bloqueiosIncompletos, isFalse);
+
+      bloqueios.proximoErro = const ErroAplicativo(
+        TipoErro.semConexao,
+        'Sem conexão.',
+      );
+      await controlador.carregar();
+      expect(controlador.carregou, isTrue);
+      expect(controlador.bloqueiosIncompletos, isTrue);
+    });
+
+    test('ocupação do dia com a configuração do psicólogo', () async {
+      final configuracao = RepositorioConfiguracaoAgendaFalso(
+        ConfiguracaoAgenda.padrao.copiarCom(
+          limites: const LimitesOcupacao(baixa: 10, moderada: 20, alta: 30),
+        ),
+      );
+      final controlador = ControladorAgenda(
+        RepositorioAgendamentoFalso(
+          iniciais: [
+            _agendamento('a', DateTime(2026, 12, 1, 9), minutos: 60),
+            _agendamento('b', DateTime(2026, 12, 1, 14), minutos: 60),
+          ],
+        ),
+        feriados: RepositorioFeriadosFalso(),
+        bloqueios: RepositorioBloqueiosFalso(),
+        configuracao: configuracao,
+        hoje: DateTime(2026, 12, 1),
+      );
+      await controlador.carregar();
+      final o = controlador.ocupacaoDoDiaSelecionado!;
+      expect((o.minutosAgendados, o.capacidadeMinutos), (120, 540));
+      // 22% com limites 10/20/30 → alta.
+      expect(o.nivel(controlador.limites!), NivelOcupacao.alta);
+      expect(controlador.ocupacaoIndisponivel, isFalse);
+
+      // A configuração é buscada uma vez por tela.
+      await controlador.mudarMes(DateTime(2027, 1, 1));
+      expect(configuracao.chamadas, ['buscar']);
+    });
+
+    test('sem a configuração, a ocupação não é exibida', () async {
+      final configuracao = RepositorioConfiguracaoAgendaFalso()
+        ..proximoErro = const ErroAplicativo(
+          TipoErro.semConexao,
+          'Sem conexão.',
+        );
+      final controlador = ControladorAgenda(
+        RepositorioAgendamentoFalso(),
+        feriados: RepositorioFeriadosFalso(),
+        bloqueios: RepositorioBloqueiosFalso(),
+        configuracao: configuracao,
+        hoje: DateTime(2026, 12, 1),
+      );
+      await controlador.carregar();
+      expect(controlador.carregou, isTrue);
+      expect(controlador.ocupacaoIndisponivel, isTrue);
+      expect(controlador.ocupacaoDoDiaSelecionado, isNull);
+      expect(controlador.limites, isNull);
+
+      await controlador.carregar(); // nova tentativa
+      expect(controlador.ocupacaoIndisponivel, isFalse);
     });
 
     test('erro de carga e exclusão', () async {
@@ -202,6 +481,9 @@ void main() {
             );
       final controlador = ControladorAgenda(
         repositorio,
+        feriados: RepositorioFeriadosFalso(),
+        bloqueios: RepositorioBloqueiosFalso(),
+        configuracao: RepositorioConfiguracaoAgendaFalso(),
         hoje: DateTime(2026, 12, 1),
       );
       await controlador.carregar();

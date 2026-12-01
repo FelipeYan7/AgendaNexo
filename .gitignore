@@ -1,6 +1,7 @@
 # --- Segredos e configuração local (NUNCA versionar) ---
 env/*.json
 !env/exemplo.json
+!env/exemplo-android-teste.json
 .env
 .env.*
 supabase/.env
@@ -30,6 +31,10 @@ android/captures/
 android/app/debug/
 android/app/profile/
 android/app/release/
+android/.kotlin/
+.kotlin/
+*.apk
+*.aab
 
 # --- Supabase local ---
 supabase/.branches/

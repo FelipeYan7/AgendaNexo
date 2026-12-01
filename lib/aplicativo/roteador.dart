@@ -2,7 +2,10 @@ import 'package:go_router/go_router.dart';
 
 import '../dados/repositorios/repositorio_autenticacao.dart';
 import '../apresentacao/autenticacao/tela_cadastro.dart';
+import '../apresentacao/configuracoes/tela_bloqueios.dart';
+import '../apresentacao/configuracoes/tela_configuracao_agenda.dart';
 import '../apresentacao/configuracoes/tela_configuracoes.dart';
+import '../apresentacao/configuracoes/tela_feriados.dart';
 import '../apresentacao/autenticacao/tela_confirmacao_email.dart';
 import '../apresentacao/autenticacao/tela_login.dart';
 import '../apresentacao/autenticacao/tela_nova_senha.dart';
@@ -11,6 +14,7 @@ import '../dominio/modelos/agendamento.dart';
 import '../dominio/modelos/paciente.dart';
 import '../apresentacao/agendamentos/tela_agenda.dart';
 import '../apresentacao/agendamentos/tela_formulario_agendamento.dart';
+import '../apresentacao/indicadores/tela_indicadores.dart';
 import '../apresentacao/inicio/tela_inicio.dart';
 import '../apresentacao/pacientes/tela_formulario_paciente.dart';
 import '../apresentacao/pacientes/tela_pacientes.dart';
@@ -77,8 +81,20 @@ GoRouter criarRoteador(RepositorioAutenticacao autenticacao) {
       ),
       GoRoute(path: Rotas.agenda, builder: (_, _) => const TelaAgenda()),
       GoRoute(
+        path: Rotas.indicadores,
+        builder: (_, _) => const TelaIndicadores(),
+      ),
+      GoRoute(
         path: Rotas.configuracoes,
         builder: (_, _) => const TelaConfiguracoes(),
+        routes: [
+          GoRoute(
+            path: 'agenda',
+            builder: (_, _) => const TelaConfiguracaoAgenda(),
+          ),
+          GoRoute(path: 'feriados', builder: (_, _) => const TelaFeriados()),
+          GoRoute(path: 'bloqueios', builder: (_, _) => const TelaBloqueios()),
+        ],
       ),
       GoRoute(
         path: Rotas.novoAgendamento,

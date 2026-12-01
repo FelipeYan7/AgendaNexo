@@ -117,6 +117,23 @@ class _TelaInicioState extends State<TelaInicio> {
                     onTap: () => context.push(Rotas.pacientes),
                   ),
                 ),
+                const SizedBox(height: Espacos.sm),
+                // RF03
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: Espacos.md,
+                      vertical: Espacos.sm,
+                    ),
+                    leading: const Icon(Icons.insights_outlined),
+                    title: const Text('Indicadores'),
+                    subtitle: const Text(
+                      'Ocupação, comparecimento e horários do mês',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(Rotas.indicadores),
+                  ),
+                ),
               ],
             ),
           ),

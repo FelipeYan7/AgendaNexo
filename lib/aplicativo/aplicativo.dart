@@ -5,8 +5,13 @@ import 'package:provider/provider.dart';
 import '../nucleo/tema/tema_aplicativo.dart';
 import '../dados/repositorios/repositorio_agendamento.dart';
 import '../dados/repositorios/repositorio_autenticacao.dart';
+import '../dados/repositorios/repositorio_bloqueios.dart';
+import '../dados/repositorios/repositorio_configuracao_agenda.dart';
+import '../dados/repositorios/repositorio_feriados.dart';
+import '../dados/repositorios/repositorio_indicadores.dart';
 import '../dados/repositorios/repositorio_paciente.dart';
 import '../dados/repositorios/repositorio_sincronizacao.dart';
+import '../dados/servicos/servico_servidor_teste.dart';
 import 'roteador.dart';
 
 /// Raiz do app. Recebe as dependências prontas (Supabase em produção,
@@ -18,12 +23,24 @@ class AplicativoAgendaNexo extends StatefulWidget {
     required this.repositorioPaciente,
     required this.repositorioAgendamento,
     required this.repositorioSincronizacao,
+    required this.repositorioConfiguracaoAgenda,
+    required this.repositorioFeriados,
+    required this.repositorioBloqueios,
+    required this.repositorioIndicadores,
+    this.servidorTeste,
   });
 
   final RepositorioAutenticacao repositorioAutenticacao;
   final RepositorioPaciente repositorioPaciente;
   final RepositorioAgendamento repositorioAgendamento;
   final RepositorioSincronizacao repositorioSincronizacao;
+  final RepositorioConfiguracaoAgenda repositorioConfiguracaoAgenda;
+  final RepositorioFeriados repositorioFeriados;
+  final RepositorioBloqueios repositorioBloqueios;
+  final RepositorioIndicadores repositorioIndicadores;
+
+  /// Só na versão de teste (servidor informado no aparelho).
+  final ServidorTesteAtivo? servidorTeste;
 
   @override
   State<AplicativoAgendaNexo> createState() => _AplicativoAgendaNexoState();
@@ -49,6 +66,17 @@ class _AplicativoAgendaNexoState extends State<AplicativoAgendaNexo> {
         Provider<RepositorioAgendamento>.value(
           value: widget.repositorioAgendamento,
         ),
+        Provider<RepositorioConfiguracaoAgenda>.value(
+          value: widget.repositorioConfiguracaoAgenda,
+        ),
+        Provider<RepositorioFeriados>.value(value: widget.repositorioFeriados),
+        Provider<RepositorioBloqueios>.value(
+          value: widget.repositorioBloqueios,
+        ),
+        Provider<RepositorioIndicadores>.value(
+          value: widget.repositorioIndicadores,
+        ),
+        Provider<ServidorTesteAtivo?>.value(value: widget.servidorTeste),
         ChangeNotifierProvider<RepositorioSincronizacao>.value(
           value: widget.repositorioSincronizacao,
         ),

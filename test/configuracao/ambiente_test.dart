@@ -47,4 +47,67 @@ void main() {
   test('recusa URL inválida', () {
     expect(() => validar('nao-e-url', chavePublica), throwsStateError);
   });
+
+  group('versão de teste (servidor na rede local)', () {
+    test('converte o que o usuário digita na URL do Supabase local', () {
+      expect(
+        Ambiente.urlDoServidorLocal('192.168.0.15'),
+        'http://192.168.0.15:54321',
+      );
+      expect(
+        Ambiente.urlDoServidorLocal(' 192.168.0.15:6000 '),
+        'http://192.168.0.15:6000',
+      );
+      expect(
+        Ambiente.urlDoServidorLocal('http://10.0.0.7:54321/'),
+        'http://10.0.0.7:54321',
+      );
+      expect(
+        Ambiente.urlDoServidorLocal('172.20.1.2'),
+        'http://172.20.1.2:54321',
+      );
+    });
+
+    test('recusa endereços fora da rede local ou mal formados', () {
+      for (final texto in [
+        '',
+        '8.8.8.8',
+        '172.32.0.1',
+        '192.168.0',
+        '192.168.0.300',
+        'https://192.168.0.15',
+        'exemplo.com',
+        '192.168.0.15/rest',
+      ]) {
+        expect(Ambiente.urlDoServidorLocal(texto), isNull, reason: texto);
+      }
+    });
+
+    test('http em rede local só é aceito quando permitido', () {
+      expect(
+        () => Ambiente.validarValores(
+          url: 'http://192.168.0.15:54321',
+          chave: chavePublica,
+        ),
+        throwsStateError,
+      );
+      expect(
+        () => Ambiente.validarValores(
+          url: 'http://192.168.0.15:54321',
+          chave: chavePublica,
+          permitirRedeLocal: true,
+        ),
+        returnsNormally,
+      );
+      // Mesmo na versão de teste, endereço público exige https.
+      expect(
+        () => Ambiente.validarValores(
+          url: 'http://8.8.8.8:54321',
+          chave: chavePublica,
+          permitirRedeLocal: true,
+        ),
+        throwsStateError,
+      );
+    });
+  });
 }

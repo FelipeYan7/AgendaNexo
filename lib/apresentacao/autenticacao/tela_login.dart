@@ -12,6 +12,7 @@ import '../comum/componentes/campo_texto.dart';
 import '../comum/componentes/layout_autenticacao.dart';
 import '../comum/componentes/mensagens.dart';
 import 'controladores/controladores_autenticacao.dart';
+import '../../dados/servicos/servico_servidor_teste.dart';
 
 class TelaLogin extends StatefulWidget {
   const TelaLogin({super.key});
@@ -114,10 +115,39 @@ class _TelaLoginState extends State<TelaLogin> {
                     ),
                   ],
                 ),
+                if (context.read<ServidorTesteAtivo?>() case final servidor?)
+                  _ServidorTeste(servidor: servidor),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Versão de teste: mostra o servidor em uso e permite trocá-lo.
+class _ServidorTeste extends StatelessWidget {
+  const _ServidorTeste({required this.servidor});
+
+  final ServidorTesteAtivo servidor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: Espacos.md),
+      child: Column(
+        children: [
+          Text(
+            'Versão de teste · servidor ${servidor.endereco}',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          TextButton(
+            onPressed: servidor.trocar,
+            child: const Text('Trocar servidor'),
+          ),
+        ],
       ),
     );
   }

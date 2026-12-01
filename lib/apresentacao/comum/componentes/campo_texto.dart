@@ -57,7 +57,9 @@ class _CampoTextoState extends State<CampoTexto> {
       inputFormatters: widget.formatadores,
       onFieldSubmitted: widget.aoSubmeter,
       maxLength: widget.maxLength,
-      autovalidateMode: AutovalidateMode.onUnfocus,
+      // Revalida enquanto o usuário digita só se o campo já mostra um erro:
+      // a mensagem some assim que o valor fica válido. O envio valida tudo.
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       decoration: InputDecoration(
         labelText: widget.rotulo,
         hintText: widget.dica,

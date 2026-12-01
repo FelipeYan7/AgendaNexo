@@ -1,6 +1,8 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../aplicativo/rotas.dart';
 import '../../nucleo/formatadores.dart';
 import '../../nucleo/resultado.dart';
 import '../../nucleo/tema/cores_aplicativo.dart';
@@ -9,7 +11,8 @@ import '../../dados/repositorios/repositorio_sincronizacao.dart';
 import '../comum/componentes/mensagens.dart';
 import '../comum/componentes/dialogo_confirmacao.dart';
 
-/// Configurações: conexão com o Google Agenda.
+/// Configurações: agenda (jornada, ocupação, localidade), feriados,
+/// bloqueios e Google Agenda.
 class TelaConfiguracoes extends StatelessWidget {
   const TelaConfiguracoes({super.key});
 
@@ -23,7 +26,57 @@ class TelaConfiguracoes extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 560),
             child: ListView(
               padding: const EdgeInsets.all(Espacos.lg),
-              children: const [_CartaoGoogle()],
+              children: [
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: Espacos.md,
+                      vertical: Espacos.sm,
+                    ),
+                    leading: const Icon(Icons.event_note_outlined),
+                    title: const Text('Agenda'),
+                    subtitle: const Text(
+                      'Horários de atendimento, cores de ocupação e localidade',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(Rotas.configuracaoAgenda),
+                  ),
+                ),
+                const SizedBox(height: Espacos.md),
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: Espacos.md,
+                      vertical: Espacos.sm,
+                    ),
+                    leading: const Icon(Icons.event_busy_outlined),
+                    title: const Text('Feriados'),
+                    subtitle: const Text(
+                      'Feriados nacionais e os do seu estado e município',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(Rotas.feriados),
+                  ),
+                ),
+                const SizedBox(height: Espacos.md),
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: Espacos.md,
+                      vertical: Espacos.sm,
+                    ),
+                    leading: const Icon(Icons.block),
+                    title: const Text('Bloqueios'),
+                    subtitle: const Text(
+                      'Férias, congressos e outros períodos sem atendimento',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(Rotas.bloqueios),
+                  ),
+                ),
+                const SizedBox(height: Espacos.md),
+                const _CartaoGoogle(),
+              ],
             ),
           ),
         ),
@@ -32,8 +85,23 @@ class TelaConfiguracoes extends StatelessWidget {
   }
 }
 
-class _CartaoGoogle extends StatelessWidget {
+class _CartaoGoogle extends StatefulWidget {
   const _CartaoGoogle();
+
+  @override
+  State<_CartaoGoogle> createState() => _CartaoGoogleState();
+}
+
+class _CartaoGoogleState extends State<_CartaoGoogle> {
+  @override
+  void initState() {
+    super.initState();
+    // Atualiza situação e pendências ao abrir (inclusive quando a tela é
+    // aberta direto pelo endereço, sem passar pela inicial).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<RepositorioSincronizacao>().carregarEstado();
+    });
+  }
 
   Future<void> _executar(
     BuildContext context,

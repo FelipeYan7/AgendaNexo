@@ -61,7 +61,11 @@ class RepositorioSincronizacaoSupabase extends RepositorioSincronizacao {
   final AutorizacaoGoogle _autorizacao;
   final DateTime Function() _agora;
 
-  SituacaoGoogle _situacao = SituacaoGoogle.desconectado;
+  /// Sem Client ID configurado a integração já começa indisponível (antes,
+  /// uma tela aberta direto pelo endereço mostrava "Não conectado").
+  late SituacaoGoogle _situacao = _autorizacao.disponivel
+      ? SituacaoGoogle.desconectado
+      : SituacaoGoogle.indisponivel;
   bool _sincronizando = false;
   bool _precisaAutorizar = false;
   int _pendentes = 0;

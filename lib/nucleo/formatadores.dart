@@ -22,6 +22,10 @@ abstract final class Formatadores {
   static String intervalo(DateTime inicio, DateTime fim) =>
       '${hora(inicio)} – ${hora(fim)}';
 
+  /// "42%"; entre 0 e 1 mostra "<1%" (não parece vazio quando há algo).
+  static String percentual(double valor) =>
+      valor > 0 && valor < 1 ? '<1%' : '${valor.round()}%';
+
   /// "50 min" ou "1 h 30 min".
   static String duracao(int minutos) {
     final h = minutos ~/ 60;

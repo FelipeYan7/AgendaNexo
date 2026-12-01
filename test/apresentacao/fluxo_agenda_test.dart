@@ -1,5 +1,7 @@
 import 'package:agenda_nexo/aplicativo/aplicativo.dart';
+import 'package:agenda_nexo/dominio/calendario/feriados.dart';
 import 'package:agenda_nexo/dominio/modelos/agendamento.dart';
+import 'package:agenda_nexo/dominio/modelos/feriado_personalizado.dart';
 import 'package:agenda_nexo/dominio/modelos/paciente.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -7,6 +9,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../falsos/repositorio_agendamento_falso.dart';
 import '../falsos/repositorio_autenticacao_falso.dart';
+import '../falsos/repositorio_bloqueios_falso.dart';
+import '../falsos/repositorio_configuracao_agenda_falso.dart';
+import '../falsos/repositorio_feriados_falso.dart';
+import '../falsos/repositorio_indicadores_falso.dart';
 import '../falsos/google_falso.dart';
 import '../falsos/repositorio_paciente_falso.dart';
 
@@ -22,6 +28,7 @@ void main() {
   Future<RepositorioAgendamentoFalso> abrirApp(
     WidgetTester tester, {
     List<Agendamento> iniciais = const [],
+    List<FeriadoPersonalizado> feriados = const [],
   }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
@@ -39,6 +46,10 @@ void main() {
         repositorioPaciente: RepositorioPacienteFalso(const [ana]),
         repositorioAgendamento: repositorio,
         repositorioSincronizacao: RepositorioSincronizacaoFalso(),
+        repositorioConfiguracaoAgenda: RepositorioConfiguracaoAgendaFalso(),
+        repositorioFeriados: RepositorioFeriadosFalso(feriados),
+        repositorioBloqueios: RepositorioBloqueiosFalso(),
+        repositorioIndicadores: RepositorioIndicadoresFalso(),
       ),
     );
     await tester.pumpAndSettle();
@@ -68,6 +79,22 @@ void main() {
     expect(find.byType(Card), findsOneWidget);
     expect(find.text('Ana Exemplo'), findsOneWidget);
     expect(find.text('08:00 – 08:50'), findsOneWidget);
+    // Ocupação na legenda e no resumo do dia. O texto depende de hoje:
+    // jornada padrão de segunda a sexta, sem atendimento em feriado.
+    final feriado = CalendarioFeriados.nacionais(hoje.year).any(
+      (f) =>
+          f.diaIndisponivel &&
+          f.data == DateTime(hoje.year, hoje.month, hoje.day),
+    );
+    expect(find.text('Ocupação lotada'), findsOneWidget);
+    expect(
+      find.textContaining(
+        hoje.weekday <= 5 && !feriado
+            ? 'Ocupação 9% · Baixa (50 min de 9 h)'
+            : 'agendados fora da jornada',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('excluir pela agenda pede confirmação', (tester) async {
@@ -121,5 +148,32 @@ void main() {
     await tocar(tester, find.text('Agendar'));
     expect(find.text('Escolha o horário.'), findsOneWidget);
     expect(repositorio.chamadas.where((c) => c.startsWith('criar')), isEmpty);
+  });
+
+  testWidgets('feriado de hoje aparece na agenda e avisa no agendamento', (
+    tester,
+  ) async {
+    await abrirApp(
+      tester,
+      feriados: [
+        FeriadoPersonalizado(
+          id: 'f1',
+          nome: 'Folga de teste',
+          abrangencia: AbrangenciaFeriado.pessoal,
+          data: DateTime(hoje.year, hoje.month, hoje.day),
+        ),
+      ],
+    );
+    await tocar(tester, find.text('Ver agenda'));
+    expect(find.text('Feriado'), findsOneWidget); // legenda
+    expect(find.text('Folga de teste · Folga pessoal'), findsOneWidget);
+
+    // O novo agendamento parte do dia selecionado e só avisa.
+    await tocar(tester, find.text('Novo agendamento'));
+    expect(
+      find.textContaining('Atenção: Folga de teste (folga pessoal)'),
+      findsOneWidget,
+    );
+    expect(find.text('Agendar'), findsOneWidget);
   });
 }

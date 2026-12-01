@@ -5,6 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../falsos/repositorio_agendamento_falso.dart';
 import '../falsos/repositorio_autenticacao_falso.dart';
+import '../falsos/repositorio_bloqueios_falso.dart';
+import '../falsos/repositorio_configuracao_agenda_falso.dart';
+import '../falsos/repositorio_feriados_falso.dart';
+import '../falsos/repositorio_indicadores_falso.dart';
 import '../falsos/google_falso.dart';
 import '../falsos/repositorio_paciente_falso.dart';
 
@@ -26,6 +30,10 @@ void main() {
         repositorioPaciente: RepositorioPacienteFalso(),
         repositorioAgendamento: RepositorioAgendamentoFalso(),
         repositorioSincronizacao: RepositorioSincronizacaoFalso(),
+        repositorioConfiguracaoAgenda: RepositorioConfiguracaoAgendaFalso(),
+        repositorioFeriados: RepositorioFeriadosFalso(),
+        repositorioBloqueios: RepositorioBloqueiosFalso(),
+        repositorioIndicadores: RepositorioIndicadoresFalso(),
       ),
     );
     await tester.pumpAndSettle();

@@ -10,7 +10,11 @@ abstract final class Rotas {
   static const novoPaciente = '/pacientes/novo';
   static String paciente(String id) => '/pacientes/$id';
   static const agenda = '/agenda';
+  static const indicadores = '/indicadores';
   static const configuracoes = '/configuracoes';
+  static const configuracaoAgenda = '/configuracoes/agenda';
+  static const feriados = '/configuracoes/feriados';
+  static const bloqueios = '/configuracoes/bloqueios';
   static const novoAgendamento = '/agendamentos/novo';
   static const editarAgendamento = '/agendamentos/:id';
   static String agendamento(String id) => '/agendamentos/$id';

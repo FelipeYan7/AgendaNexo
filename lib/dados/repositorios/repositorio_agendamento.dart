@@ -46,6 +46,11 @@ class RepositorioAgendamentoSupabase implements RepositorioAgendamento {
         TipoErro.dadosInvalidos,
         'Não é possível agendar em data ou horário que já passou.',
       ),
+      // Trigger validar_agendamento_fora_de_bloqueio.
+      '23514' when erro.message.contains('bloqueado') => const ErroAplicativo(
+        TipoErro.dadosInvalidos,
+        'Esse horário está bloqueado na agenda. Escolha outro horário.',
+      ),
       // RN03: constraint de exclusão agendamentos_sem_sobreposicao.
       '23P01' => const ErroAplicativo(
         TipoErro.dadosInvalidos,
