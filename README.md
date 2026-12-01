@@ -107,7 +107,7 @@ AgendaNexo/
 │   └── config.jsonc          # Configuração do Supabase local
 ├── env/                      # Modelos de configuração (os seus arquivos reais não vão para o Git)
 ├── android/  web/            # Projetos Android e Web gerados pelo Flutter
-└── docs/                     # Guias: colega/testador, roteiro de teste Android e checklist manual
+└── docs/                     # Guia de instalação, roteiro de teste Android e checklist manual
 ```
 
 **Arquitetura em camadas:** cada tela (`apresentacao/`) conversa com um **controlador**, que usa
@@ -126,6 +126,9 @@ memória.
 >
 > **macOS e Linux:** os passos são os mesmos, usando o **Terminal**. Diferenças aparecem em
 > notas como esta.
+>
+> Prefere uma versão resumida, só com o caminho principal até o app no Chrome e no celular? Veja o
+> [guia de instalação](docs/guia-de-instalacao.md).
 
 ### 5.1 Instalar os programas
 

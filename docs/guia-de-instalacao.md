@@ -1,4 +1,4 @@
-# Guia do colega: instalar, executar e testar o AgendaNexo
+# Guia de instalação: instalar, executar e testar o AgendaNexo
 
 Este guia leva você do zero até o app funcionando no seu computador e no seu celular Android.
 Não precisa saber programar: é só seguir na ordem. Os detalhes extras estão no
@@ -126,7 +126,7 @@ http://127.0.0.1:54324 (Mailpit), clique na mensagem e copie o código para o ap
 
 O celular conversa com o banco que está rodando **no seu computador**, pela rede Wi-Fi.
 
-**1. Receba o APK de teste.** Quem preparou o teste envia o arquivo `AgendaNexo-teste.apk`.
+**1. Receba o APK de teste.** A equipe do projeto envia o arquivo `AgendaNexo-teste.apk`.
 (Se preferir gerar você mesmo, veja a seção 7 do [README](../README.md#7-executar-no-android): é
 preciso instalar o JDK e o Android SDK.)
 

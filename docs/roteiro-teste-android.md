@@ -16,7 +16,7 @@ Você vai precisar de:
 - um **computador com o AgendaNexo instalado** e o **Supabase local rodando**
   (siga o [README](../README.md) até a etapa "Iniciar o Supabase local");
 - o **celular e o computador na mesma rede Wi-Fi**;
-- o arquivo **`AgendaNexo-teste.apk`**, enviado por quem preparou o teste.
+- o arquivo **`AgendaNexo-teste.apk`**, enviado pela equipe do projeto.
 
 ### Descubra o endereço do computador
 
@@ -130,7 +130,7 @@ O app fechou sozinho ou travou em algum momento? Onde?
 Comentários gerais (lentidão, textos difíceis, sugestões):
 ```
 
-Envie a ficha e os prints para quem preparou o teste.
+Envie a ficha e os prints para a equipe do projeto.
 
 ## 6. Desinstalar a versão de teste
 
